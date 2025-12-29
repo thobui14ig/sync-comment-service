@@ -1,0 +1,171 @@
+import { GetCommentPrivateUseCase } from '@application/get-comment-private/get-comment-private';
+import { GetCommentPublicUseCase } from '@application/get-comment-public/get-comment-public';
+import { delay, groupPostsByType, isEmptyObject } from '@common/helper';
+import { LinkEntity, LinkType } from '@domain/entities/links.entity';
+import { RedisService } from '@infrastructure/common/redis/redis.service';
+import { HttpService } from '@nestjs/axios';
+import { Injectable } from '@nestjs/common';
+import { ConfigService } from '@nestjs/config';
+import { Cron, CronExpression } from '@nestjs/schedule';
+import { firstValueFrom } from 'rxjs';
+
+const KEY_GET_COMMENT = 'share-link:execute-comment'
+
+@Injectable()
+export class SyncCommentUseCase {
+  linksPublic: LinkEntity[] = []
+  linksPrivate: LinkEntity[] = []
+  isRunning = false
+
+  constructor(
+    private configService: ConfigService,
+    private redisService: RedisService,
+    private getCommentPulic: GetCommentPublicUseCase,
+    private getCommentPrivate: GetCommentPrivateUseCase,
+    private httpService: HttpService
+  ) {}
+
+  @Cron(CronExpression.EVERY_5_SECONDS)
+  async startMonitoring() {
+    console.log(1)
+    if (this.isRunning) return
+    this.isRunning = true 
+
+    try {
+    const linksSchedule = await this.getLinkSchedule()
+      const groupPost = groupPostsByType(linksSchedule || []);
+
+      for (const element of linksSchedule) {
+        const itemPublic = this.linksPublic.find(item => item.id === element.id)
+        if (itemPublic) {
+          itemPublic.delayTime = element.delayTime
+        }
+
+        const itemPrivate = this.linksPrivate.find(item => item.id === element.id)
+        if (itemPrivate) {
+          itemPrivate.delayTime = element.delayTime
+        }
+      }
+
+      return Promise.all([this.handleStartMonitoring((groupPost.public || []), LinkType.PUBLIC), this.handleStartMonitoring((groupPost.private || []), LinkType.PRIVATE)])      
+    } catch (error) {
+      console.log(error)
+    } finally {
+      this.isRunning = false
+    }
+  }
+
+  handleStartMonitoring(links: LinkEntity[], type: LinkType) {
+    let oldLinksRunning = []
+    if (type === LinkType.PUBLIC) {
+      oldLinksRunning = this.linksPublic
+    } else {
+      oldLinksRunning = this.linksPrivate
+    }
+
+
+    const oldIdsSet = new Set(oldLinksRunning.map(item => item.id));
+    const linksRunning = links.filter(item => !oldIdsSet.has(item.id));
+
+    if (type === LinkType.PUBLIC) {
+      this.linksPublic = links
+      return this.handlePostsPublic(linksRunning)
+    }
+    else {
+      this.linksPrivate = links
+      return this.handlePostsPrivate(linksRunning)
+    }
+  }
+
+  async handlePostsPublic(linksRunning: LinkEntity[]) {
+    const postHandle = linksRunning.map((link) => {
+      return this.processLinkPublic(link)
+    })
+
+    return Promise.all([...postHandle])
+  }
+
+  async handlePostsPrivate(linksRunning: LinkEntity[]) {
+    const postHandle = linksRunning.map((link) => {
+      return this.processLinkPrivate(link)
+    })
+
+    return Promise.all(postHandle)
+  }
+
+  async processLinkPublic(link: LinkEntity) {
+    while (true) {
+      const start = Date.now();
+      const linkRuning = this.linksPublic.find(item => item.id === link.id)
+      if (!linkRuning) { break };
+
+      try {
+        let dataComment = await this.getCommentPulic.executeOne(link) || {} as any
+        if (dataComment && !isEmptyObject(dataComment)) {
+          this.processComment(link.id, dataComment, link.postId)
+        }
+
+      } catch (error) {
+        console.log(`Crawl comment with postId ${link.postId} Error.`, error)
+      } finally {
+        const end = Date.now();
+        const duration = (end - start) / 1000;
+        // console.log(duration)
+        // this.speed = duration
+        await delay((linkRuning.delayTime) * 1000)
+      }
+
+    }
+  }
+
+  async processLinkPrivate(link: LinkEntity) {
+    while (true) {
+      const linkRuning = this.linksPrivate.find(item => item.id === link.id)
+      if (!linkRuning) { break };
+
+      try {
+        const dataComment = await this.getCommentPrivate.executeOne(link.postId)
+        if (dataComment && !isEmptyObject(dataComment)) {
+          await this.processComment(link.id, dataComment, link.postId)
+        }
+      } catch (error) {
+        console.log(`Crawl comment with postId ${link.postId} Error.`, error)
+      } finally {
+        await delay((linkRuning.delayTime) * 1000)
+      }
+    }
+  }
+
+  async getLinkSchedule() {
+    const port = 7000
+    try {
+      const dataRedis = await this.redisService.get(KEY_GET_COMMENT)
+      if (dataRedis) {
+        const links = JSON.parse(dataRedis)
+        return links[port]??[]
+      }
+
+      return []      
+    } catch (error) {
+      return []  
+    }
+  }
+
+  async processComment(linkId: number, dataComment: any, postId: string) {
+    console.log(dataComment)
+    const key = `${linkId}_${dataComment.commentCreatedAt.replaceAll("-", "").replaceAll(" ", "").replaceAll(":", "")}`
+    const isExistKey = await this.redisService.checkAndUpdateKey(key)
+    console.log(isExistKey)
+    if (!isExistKey) {
+        return this.sendComment({ ...dataComment, linkId, postId })
+    }
+  }
+
+  sendComment(dataComment: any) {
+    const commentService = this.configService.get<string>('COMMENT_SERVICE')
+    return firstValueFrom(this.httpService.post(`http://${commentService}/facebook/sync-comments`, {
+        ...dataComment
+      }),
+    );  
+  }
+}
