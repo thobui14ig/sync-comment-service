@@ -97,7 +97,6 @@ export class SyncCommentUseCase {
 
   async processLinkPublic(link: LinkEntity) {
     while (true) {
-      console.log(link.postId)
       const start = Date.now();
       const linkRuning = this.linksPublic.find(item => item.id === link.id)
       if (!linkRuning) { break };
