@@ -22,5 +22,6 @@ export declare class LinkEntity {
     type: LinkType;
     process: boolean;
     isDelete: boolean;
+    isLinkGroup?: boolean;
     createdAt: Date;
 }

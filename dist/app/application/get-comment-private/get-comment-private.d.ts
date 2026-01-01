@@ -3,5 +3,5 @@ import { FacebookPrivateService } from '@infrastructure/services/facebook-privat
 export declare class GetCommentPrivateUseCase {
     private readonly facebookService;
     constructor(facebookService: FacebookPrivateService);
-    executeOne(postId: string): Promise<IGetCmtPrivateResponse | []>;
+    executeOne(postId: string): Promise<IGetCmtPrivateResponse>;
 }

@@ -6,7 +6,7 @@ import { FacebookPrivateService } from '@infrastructure/services/facebook-privat
 export class GetCommentPrivateUseCase {
   constructor(private readonly facebookService: FacebookPrivateService) {}
 
-  async executeOne(postId: string): Promise<IGetCmtPrivateResponse | []> {
+  async executeOne(postId: string): Promise<IGetCmtPrivateResponse> {
     const data = await this.facebookService.getOneComment(postId);
     if (!data) return null;
 

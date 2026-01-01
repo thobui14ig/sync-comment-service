@@ -18,6 +18,7 @@ const vps_entity_1 = require("./app/domain/entities/vps.entity");
 const comment_entity_1 = require("./app/domain/entities/comment.entity");
 const sync_comment_module_1 = require("./app/application/sync-comment/sync-comment.module");
 const schedule_1 = require("@nestjs/schedule");
+const customer_phone_entity_1 = require("./app/domain/entities/customer-phone.entity");
 let AppModule = class AppModule {
 };
 exports.AppModule = AppModule;
@@ -46,7 +47,7 @@ exports.AppModule = AppModule = __decorate([
                     username: configService.get('DB_USER_NAME'),
                     password: configService.get('DB_PASSWORD'),
                     database: configService.get('DB_DATABASE'),
-                    entities: [proxy_entity_1.ProxyEntity, token_entity_1.TokenEntity, links_entity_1.LinkEntity, vps_entity_1.VpsEntity, comment_entity_1.CommentEntity],
+                    entities: [proxy_entity_1.ProxyEntity, token_entity_1.TokenEntity, links_entity_1.LinkEntity, vps_entity_1.VpsEntity, comment_entity_1.CommentEntity, customer_phone_entity_1.CustomerPhoneEntity],
                 }),
             }),
             sync_comment_module_1.SyncCommentUseCaseModule,

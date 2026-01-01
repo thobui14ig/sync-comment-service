@@ -79,6 +79,10 @@ __decorate([
     __metadata("design:type", Boolean)
 ], LinkEntity.prototype, "isDelete", void 0);
 __decorate([
+    (0, typeorm_1.Column)({ default: false, name: 'is_link_group' }),
+    __metadata("design:type", Boolean)
+], LinkEntity.prototype, "isLinkGroup", void 0);
+__decorate([
     (0, typeorm_1.CreateDateColumn)({
         name: 'created_at',
     }),

@@ -15,6 +15,7 @@ const get_comment_public_1 = require("../get-comment-public/get-comment-public")
 const helper_1 = require("../../common/helper");
 const links_entity_1 = require("../../domain/entities/links.entity");
 const redis_service_1 = require("../../infrastructure/common/redis/redis.service");
+const customer_phone_repository_1 = require("../../infrastructure/repositories/customer-phone-repository");
 const axios_1 = require("@nestjs/axios");
 const common_1 = require("@nestjs/common");
 const config_1 = require("@nestjs/config");
@@ -22,18 +23,18 @@ const schedule_1 = require("@nestjs/schedule");
 const rxjs_1 = require("rxjs");
 const KEY_GET_COMMENT = 'share-link:execute-comment';
 let SyncCommentUseCase = class SyncCommentUseCase {
-    constructor(configService, redisService, getCommentPulic, getCommentPrivate, httpService) {
+    constructor(configService, redisService, getCommentPulic, getCommentPrivate, customerPhoneRepository, httpService) {
         this.configService = configService;
         this.redisService = redisService;
         this.getCommentPulic = getCommentPulic;
         this.getCommentPrivate = getCommentPrivate;
+        this.customerPhoneRepository = customerPhoneRepository;
         this.httpService = httpService;
         this.linksPublic = [];
         this.linksPrivate = [];
         this.isRunning = false;
     }
     async startMonitoring() {
-        console.log(1);
         if (this.isRunning)
             return;
         this.isRunning = true;
@@ -92,6 +93,7 @@ let SyncCommentUseCase = class SyncCommentUseCase {
     }
     async processLinkPublic(link) {
         while (true) {
+            console.log(link.postId);
             const start = Date.now();
             const linkRuning = this.linksPublic.find(item => item.id === link.id);
             if (!linkRuning) {
@@ -99,9 +101,15 @@ let SyncCommentUseCase = class SyncCommentUseCase {
             }
             ;
             try {
-                let dataComment = await this.getCommentPulic.executeOne(link) || {};
-                if (dataComment && !(0, helper_1.isEmptyObject)(dataComment)) {
-                    this.processComment(link.id, dataComment, link.postId);
+                if (!link.isLinkGroup) {
+                    let dataComment = await this.getCommentPulic.executeOne(link) || {};
+                    if (dataComment && !(0, helper_1.isEmptyObject)(dataComment)) {
+                        await this.processComment(link.id, dataComment, link.postId);
+                    }
+                }
+                else {
+                    let dataComments = await this.getCommentPulic.executeMany(link) || {};
+                    await this.processCommentAddZalo(dataComments);
                 }
             }
             catch (error) {
@@ -150,10 +158,8 @@ let SyncCommentUseCase = class SyncCommentUseCase {
         }
     }
     async processComment(linkId, dataComment, postId) {
-        console.log(dataComment);
         const key = `${linkId}_${dataComment.commentCreatedAt.replaceAll("-", "").replaceAll(" ", "").replaceAll(":", "")}`;
         const isExistKey = await this.redisService.checkAndUpdateKey(key);
-        console.log(isExistKey);
         if (!isExistKey) {
             return this.sendComment({ ...dataComment, linkId, postId });
         }
@@ -163,6 +169,18 @@ let SyncCommentUseCase = class SyncCommentUseCase {
         return (0, rxjs_1.firstValueFrom)(this.httpService.post(`http://${commentService}/facebook/sync-comments`, {
             ...dataComment
         }));
+    }
+    async processCommentAddZalo(dataComments) {
+        try {
+            const phones = dataComments.map((item) => {
+                const phoneNumber = (0, helper_1.extractPhoneNumber)(item.commentMessage);
+                return phoneNumber;
+            }).filter(Boolean).map(item => {
+                return { phoneNumber: item };
+            });
+            return await this.customerPhoneRepository.save(phones);
+        }
+        catch (_) { }
     }
 };
 exports.SyncCommentUseCase = SyncCommentUseCase;
@@ -178,6 +196,7 @@ exports.SyncCommentUseCase = SyncCommentUseCase = __decorate([
         redis_service_1.RedisService,
         get_comment_public_1.GetCommentPublicUseCase,
         get_comment_private_1.GetCommentPrivateUseCase,
+        customer_phone_repository_1.CustomerPhoneRepository,
         axios_1.HttpService])
 ], SyncCommentUseCase);
 //# sourceMappingURL=sync-comment.usecase.js.map

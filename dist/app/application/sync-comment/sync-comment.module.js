@@ -13,12 +13,13 @@ const redis_module_1 = require("../../infrastructure/common/redis/redis.module")
 const common_1 = require("@nestjs/common");
 const sync_comment_usecase_1 = require("./sync-comment.usecase");
 const axios_1 = require("@nestjs/axios");
+const customer_phone_repository_1 = require("../../infrastructure/repositories/customer-phone-repository");
 let SyncCommentUseCaseModule = class SyncCommentUseCaseModule {
 };
 exports.SyncCommentUseCaseModule = SyncCommentUseCaseModule;
 exports.SyncCommentUseCaseModule = SyncCommentUseCaseModule = __decorate([
     (0, common_1.Module)({
-        imports: [redis_module_1.RedisModule, get_comment_public_module_1.GetCommentPublicUseCaseModule, get_comment_private_module_1.GetCommentPrivateUseCaseModule, axios_1.HttpModule],
+        imports: [redis_module_1.RedisModule, get_comment_public_module_1.GetCommentPublicUseCaseModule, get_comment_private_module_1.GetCommentPrivateUseCaseModule, axios_1.HttpModule, customer_phone_repository_1.CustomerPhoneRepositoryModule],
         providers: [sync_comment_usecase_1.SyncCommentUseCase],
         exports: [sync_comment_usecase_1.SyncCommentUseCase],
     })

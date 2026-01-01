@@ -21,6 +21,10 @@ let GetCommentPublicUseCase = class GetCommentPublicUseCase {
         let data = await this.facebookService.getOneComment(postId);
         return data;
     }
+    async executeMany(link) {
+        const postId = link.postIdV1 ?? link.postId;
+        return await this.facebookService.getManyComments(postId);
+    }
 };
 exports.GetCommentPublicUseCase = GetCommentPublicUseCase;
 exports.GetCommentPublicUseCase = GetCommentPublicUseCase = __decorate([

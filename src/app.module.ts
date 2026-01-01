@@ -9,6 +9,7 @@ import { VpsEntity } from '@domain/entities/vps.entity';
 import { CommentEntity } from '@domain/entities/comment.entity';
 import { SyncCommentUseCaseModule } from '@application/sync-comment/sync-comment.module';
 import { ScheduleModule } from '@nestjs/schedule';
+import { CustomerPhoneEntity } from '@domain/entities/customer-phone.entity';
 
 @Module({
   imports: [
@@ -34,7 +35,7 @@ import { ScheduleModule } from '@nestjs/schedule';
         username: configService.get<string>('DB_USER_NAME'),
         password: configService.get<string>('DB_PASSWORD'),
         database: configService.get<string>('DB_DATABASE'),
-        entities: [ProxyEntity, TokenEntity, LinkEntity, VpsEntity, CommentEntity],
+        entities: [ProxyEntity, TokenEntity, LinkEntity, VpsEntity, CommentEntity, CustomerPhoneEntity],
       }),
     }),
     SyncCommentUseCaseModule,

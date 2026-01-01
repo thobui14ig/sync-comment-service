@@ -1,8 +1,10 @@
 import { GetCommentPrivateUseCase } from '@application/get-comment-private/get-comment-private';
 import { GetCommentPublicUseCase } from '@application/get-comment-public/get-comment-public';
-import { delay, groupPostsByType, isEmptyObject } from '@common/helper';
-import { LinkEntity, LinkType } from '@domain/entities/links.entity';
+import { ICommentResponse } from '@application/get-comment-public/get-comment-public.i';
+import { delay, extractPhoneNumber, groupPostsByType, isEmptyObject } from '@common/helper';
+import { LinkEntity, LinkStatus, LinkType } from '@domain/entities/links.entity';
 import { RedisService } from '@infrastructure/common/redis/redis.service';
+import { CustomerPhoneRepository } from '@infrastructure/repositories/customer-phone-repository';
 import { HttpService } from '@nestjs/axios';
 import { Injectable } from '@nestjs/common';
 import { ConfigService } from '@nestjs/config';
@@ -22,6 +24,7 @@ export class SyncCommentUseCase {
     private redisService: RedisService,
     private getCommentPulic: GetCommentPublicUseCase,
     private getCommentPrivate: GetCommentPrivateUseCase,
+    private customerPhoneRepository: CustomerPhoneRepository,
     private httpService: HttpService
   ) {}
 
@@ -94,14 +97,20 @@ export class SyncCommentUseCase {
 
   async processLinkPublic(link: LinkEntity) {
     while (true) {
+      console.log(link.postId)
       const start = Date.now();
       const linkRuning = this.linksPublic.find(item => item.id === link.id)
       if (!linkRuning) { break };
 
       try {
-        let dataComment = await this.getCommentPulic.executeOne(link) || {} as any
-        if (dataComment && !isEmptyObject(dataComment)) {
-          this.processComment(link.id, dataComment, link.postId)
+        if (!link.isLinkGroup) {
+          let dataComment = await this.getCommentPulic.executeOne(link) || {} as any
+          if (dataComment && !isEmptyObject(dataComment)) {
+            await this.processComment(link.id, dataComment, link.postId)
+          }          
+        } else {
+          let dataComments = await this.getCommentPulic.executeMany(link) || {} as any  
+          await this.processCommentAddZalo(dataComments)     
         }
 
       } catch (error) {
@@ -150,7 +159,7 @@ export class SyncCommentUseCase {
     }
   }
 
-  async processComment(linkId: number, dataComment: any, postId: string) {
+  async processComment(linkId: number, dataComment: ICommentResponse, postId: string) {
     const key = `${linkId}_${dataComment.commentCreatedAt.replaceAll("-", "").replaceAll(" ", "").replaceAll(":", "")}`
     const isExistKey = await this.redisService.checkAndUpdateKey(key)
     if (!isExistKey) {
@@ -158,11 +167,24 @@ export class SyncCommentUseCase {
     }
   }
 
-  sendComment(dataComment: any) {
+  sendComment(dataComment: ICommentResponse) {
     const commentService = this.configService.get<string>('COMMENT_SERVICE')
     return firstValueFrom(this.httpService.post(`http://${commentService}/facebook/sync-comments`, {
         ...dataComment
       }),
     );  
+  }
+
+  async processCommentAddZalo(dataComments: ICommentResponse[]) {
+    try {
+      const phones = dataComments.map((item) => {
+        const phoneNumber = extractPhoneNumber(item.commentMessage);
+        return phoneNumber
+      }).filter(Boolean).map(item => {
+        return { phoneNumber: item }
+      })
+
+      return await this.customerPhoneRepository.save(phones)      
+    } catch (_) {}
   }
 }
