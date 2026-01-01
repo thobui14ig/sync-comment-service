@@ -27,7 +27,6 @@ export class SyncCommentUseCase {
 
   @Cron(CronExpression.EVERY_5_SECONDS)
   async startMonitoring() {
-    console.log(1)
     if (this.isRunning) return
     this.isRunning = true 
 
@@ -152,10 +151,8 @@ export class SyncCommentUseCase {
   }
 
   async processComment(linkId: number, dataComment: any, postId: string) {
-    console.log(dataComment)
     const key = `${linkId}_${dataComment.commentCreatedAt.replaceAll("-", "").replaceAll(" ", "").replaceAll(":", "")}`
     const isExistKey = await this.redisService.checkAndUpdateKey(key)
-    console.log(isExistKey)
     if (!isExistKey) {
         return this.sendComment({ ...dataComment, linkId, postId })
     }
