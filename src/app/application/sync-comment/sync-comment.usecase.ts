@@ -100,12 +100,13 @@ export class SyncCommentUseCase {
       const start = Date.now();
       const linkRuning = this.linksPublic.find(item => item.id === link.id)
       if (!linkRuning) { break };
+      let res = null
 
       try {
         if (!link.isLinkGroup) {
-          let dataComment = await this.getCommentPulic.executeOne(link) || {} as any
-          if (dataComment && !isEmptyObject(dataComment)) {
-            await this.processComment(link.id, dataComment, link.postId)
+          res = await this.getCommentPulic.executeOne(link) || {} as any
+          if (res && !isEmptyObject(res)) {
+            await this.processComment(link.id, res, link.postId)
           }          
         } else {
           let dataComments = await this.getCommentPulic.executeMany(link) || {} as any  
@@ -117,7 +118,7 @@ export class SyncCommentUseCase {
       } finally {
         const end = Date.now();
         const duration = (end - start) / 1000;
-        console.log(duration)
+        console.log(res, duration)
         // this.speed = duration
         await delay((linkRuning.delayTime) * 1000)
       }
