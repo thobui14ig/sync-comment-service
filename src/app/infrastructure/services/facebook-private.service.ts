@@ -1,7 +1,9 @@
 import { extractPhoneNumber, getHttpAgent } from '@common/helper';
 import { TokenStatus } from '@domain/entities/token.entity';
+import { RedisService } from '@infrastructure/common/redis/redis.service';
 import { ProxyRepository } from '@infrastructure/repositories/proxy-repository';
 import { TokenRepository } from '@infrastructure/repositories/token-repository';
+import { LoadResource } from '@infrastructure/service.i';
 import { HttpService } from '@nestjs/axios';
 import { Injectable } from '@nestjs/common';
 import * as dayjs from 'dayjs';
@@ -16,6 +18,7 @@ export class FacebookPrivateService {
     private readonly httpService: HttpService,
     private readonly tokenRepository: TokenRepository,
     private readonly proxyRepository: ProxyRepository,
+    public redisService: RedisService
   ) {
   }
 
@@ -100,7 +103,16 @@ export class FacebookPrivateService {
     const token = await this.tokenRepository.getTokenCrawCmtActiveFromDb();
     if (!token) return null;
 
-    const proxy = await this.proxyRepository.getRandomProxy();
+    const dataRedis = await this.redisService.get(LoadResource.PROXY)
+    let proxy = null
+    if (dataRedis) {
+      const proxies = JSON.parse(dataRedis)
+      const randomIndex = Math.floor(Math.random() * proxies?.length);
+      proxy = proxies[randomIndex];
+    } else {
+      proxy = await this.proxyRepository.getRandomProxy();
+    }
+
     if (!proxy) return null;
 
     try {

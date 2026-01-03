@@ -1,7 +1,7 @@
 import { GetCommentPrivateUseCase } from '@application/get-comment-private/get-comment-private';
 import { GetCommentPublicUseCase } from '@application/get-comment-public/get-comment-public';
 import { ICommentResponse } from '@application/get-comment-public/get-comment-public.i';
-import { LinkEntity, LinkType } from '@domain/entities/links.entity';
+import { LinkEntity, LinkStatus, LinkType } from '@domain/entities/links.entity';
 import { RedisService } from '@infrastructure/common/redis/redis.service';
 import { CustomerPhoneRepository } from '@infrastructure/repositories/customer-phone-repository';
 import { HttpService } from '@nestjs/axios';
@@ -23,17 +23,24 @@ export declare class SyncCommentUseCase {
     handlePostsPrivate(linksRunning: LinkEntity[]): Promise<void[]>;
     processLinkPublic(link: LinkEntity): Promise<void>;
     processLinkPrivate(link: LinkEntity): Promise<void>;
-    getLinkSchedule(): Promise<any>;
-    processComment(linkId: number, dataComment: ICommentResponse, postId: string): Promise<import("axios").AxiosResponse<any, {
-        commentId: string;
-        userNameComment: string;
-        commentMessage: string;
-        phoneNumber: string;
-        userIdComment: string;
-        commentCreatedAt: string;
-        linkId?: number;
-        postId?: string;
-    }, {}>>;
+    getLinkSchedule(): Promise<{
+        id: number;
+        postId: string;
+        postIdV1: string;
+        userId: number;
+        status: LinkStatus;
+        type: LinkType;
+        delayTime: number;
+        linkName: string;
+        content: string;
+        linkUrl: string;
+        lastCommentTime: any;
+        process: boolean;
+        isDelete: boolean;
+        createdAt: any;
+        isLinkGroup: boolean;
+    }[]>;
+    processComment(linkId: number, dataComment: ICommentResponse, postId: string): Promise<void>;
     sendComment(dataComment: ICommentResponse): Promise<import("axios").AxiosResponse<any, {
         commentId: string;
         userNameComment: string;

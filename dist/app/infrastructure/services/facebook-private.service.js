@@ -12,8 +12,10 @@ Object.defineProperty(exports, "__esModule", { value: true });
 exports.FacebookPrivateService = void 0;
 const helper_1 = require("../../common/helper");
 const token_entity_1 = require("../../domain/entities/token.entity");
+const redis_service_1 = require("../common/redis/redis.service");
 const proxy_repository_1 = require("../repositories/proxy-repository");
 const token_repository_1 = require("../repositories/token-repository");
+const service_i_1 = require("../service.i");
 const axios_1 = require("@nestjs/axios");
 const common_1 = require("@nestjs/common");
 const dayjs = require("dayjs");
@@ -21,10 +23,11 @@ const utc = require("dayjs/plugin/utc");
 const rxjs_1 = require("rxjs");
 dayjs.extend(utc);
 let FacebookPrivateService = class FacebookPrivateService {
-    constructor(httpService, tokenRepository, proxyRepository) {
+    constructor(httpService, tokenRepository, proxyRepository, redisService) {
         this.httpService = httpService;
         this.tokenRepository = tokenRepository;
         this.proxyRepository = proxyRepository;
+        this.redisService = redisService;
     }
     async fetchComments(postId, token, proxy) {
         const httpsAgent = (0, helper_1.getHttpAgent)(proxy);
@@ -92,7 +95,16 @@ let FacebookPrivateService = class FacebookPrivateService {
         const token = await this.tokenRepository.getTokenCrawCmtActiveFromDb();
         if (!token)
             return null;
-        const proxy = await this.proxyRepository.getRandomProxy();
+        const dataRedis = await this.redisService.get(service_i_1.LoadResource.PROXY);
+        let proxy = null;
+        if (dataRedis) {
+            const proxies = JSON.parse(dataRedis);
+            const randomIndex = Math.floor(Math.random() * proxies?.length);
+            proxy = proxies[randomIndex];
+        }
+        else {
+            proxy = await this.proxyRepository.getRandomProxy();
+        }
         if (!proxy)
             return null;
         try {
@@ -116,6 +128,7 @@ exports.FacebookPrivateService = FacebookPrivateService = __decorate([
     (0, common_1.Injectable)(),
     __metadata("design:paramtypes", [axios_1.HttpService,
         token_repository_1.TokenRepository,
-        proxy_repository_1.ProxyRepository])
+        proxy_repository_1.ProxyRepository,
+        redis_service_1.RedisService])
 ], FacebookPrivateService);
 //# sourceMappingURL=facebook-private.service.js.map

@@ -3,6 +3,7 @@ import { FacebookBaseService } from './facebook-base.service';
 import { HttpService } from '@nestjs/axios';
 import { ProxyRepository } from '@infrastructure/repositories/proxy-repository';
 import { getBodyComment, getHeaderComment, handleDataComment } from '@common/helper';
+import { RedisService } from '@infrastructure/common/redis/redis.service';
 
 @Injectable()
 export class FacebookPublicService extends FacebookBaseService {
@@ -12,8 +13,9 @@ export class FacebookPublicService extends FacebookBaseService {
   constructor(
     httpService: HttpService,
     proxyRepository: ProxyRepository,
+    redisService: RedisService
   ) {
-    super(httpService, proxyRepository);
+    super(httpService, proxyRepository, redisService);
   }
 
   /** Encode postId thành dạng GraphQL */

@@ -15,9 +15,10 @@ const facebook_base_service_1 = require("./facebook-base.service");
 const axios_1 = require("@nestjs/axios");
 const proxy_repository_1 = require("../repositories/proxy-repository");
 const helper_1 = require("../../common/helper");
+const redis_service_1 = require("../common/redis/redis.service");
 let FacebookPublicService = class FacebookPublicService extends facebook_base_service_1.FacebookBaseService {
-    constructor(httpService, proxyRepository) {
-        super(httpService, proxyRepository);
+    constructor(httpService, proxyRepository, redisService) {
+        super(httpService, proxyRepository, redisService);
         this.fbUrl = 'https://www.facebook.com';
         this.fbGraphql = 'https://www.facebook.com/api/graphql';
     }
@@ -86,6 +87,7 @@ exports.FacebookPublicService = FacebookPublicService;
 exports.FacebookPublicService = FacebookPublicService = __decorate([
     (0, common_1.Injectable)(),
     __metadata("design:paramtypes", [axios_1.HttpService,
-        proxy_repository_1.ProxyRepository])
+        proxy_repository_1.ProxyRepository,
+        redis_service_1.RedisService])
 ], FacebookPublicService);
 //# sourceMappingURL=facebook-public.service.js.map
