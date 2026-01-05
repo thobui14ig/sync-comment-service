@@ -43,3 +43,6 @@ jobs:
             docker compose pull sync-comment-service
             docker compose up -d sync-comment-service
             docker image prune -f
+            docker compose pull sync-comment-service-1
+            docker compose up -d sync-comment-service-1
+            docker image prune -f
