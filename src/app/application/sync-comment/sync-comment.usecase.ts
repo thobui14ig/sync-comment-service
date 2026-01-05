@@ -144,7 +144,7 @@ export class SyncCommentUseCase {
   }
 
   async getLinkSchedule() {
-    const port = 7000
+    const port = this.configService.get<string>('PORT')
     try {
       const dataRedis = await this.redisService.get(KEY_GET_COMMENT)
       if (dataRedis) {
@@ -162,7 +162,7 @@ export class SyncCommentUseCase {
     const key = `${linkId}_${dataComment.commentCreatedAt.replaceAll("-", "").replaceAll(" ", "").replaceAll(":", "")}`
     const isExistKey = await this.redisService.checkAndUpdateKey(key)
     if (!isExistKey) {
-        return this.sendComment({ ...dataComment, linkId, postId })
+        // return this.sendComment({ ...dataComment, linkId, postId })
     }
   }
 

@@ -43,7 +43,7 @@ export class FacebookPrivateService {
 
     const params = {
       order: "reverse_chronological",
-      limit: "10",
+      limit: "1",
       access_token: token,
       created_time: "created_time"
     };

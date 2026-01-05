@@ -99,12 +99,11 @@ let SyncCommentUseCase = class SyncCommentUseCase {
                 break;
             }
             ;
-            let res = null;
             try {
                 if (!link.isLinkGroup) {
-                    res = await this.getCommentPulic.executeOne(link) || {};
-                    if (res && !(0, helper_1.isEmptyObject)(res)) {
-                        await this.processComment(link.id, res, link.postId);
+                    let dataComment = await this.getCommentPulic.executeOne(link) || {};
+                    if (dataComment && !(0, helper_1.isEmptyObject)(dataComment)) {
+                        await this.processComment(link.id, dataComment, link.postId);
                     }
                 }
                 else {
@@ -118,7 +117,6 @@ let SyncCommentUseCase = class SyncCommentUseCase {
             finally {
                 const end = Date.now();
                 const duration = (end - start) / 1000;
-                console.log(res, link.postId, duration);
                 await (0, helper_1.delay)((linkRuning.delayTime) * 1000);
             }
         }
@@ -145,25 +143,14 @@ let SyncCommentUseCase = class SyncCommentUseCase {
         }
     }
     async getLinkSchedule() {
-        const port = 7000;
+        const port = this.configService.get('PORT');
         try {
-            return [{
-                    id: 2006,
-                    postId: "720526357051522",
-                    postIdV1: "122109193610888846",
-                    userId: 2,
-                    status: links_entity_1.LinkStatus.Started,
-                    type: links_entity_1.LinkType.PUBLIC,
-                    delayTime: 5,
-                    linkName: '',
-                    content: '',
-                    linkUrl: '',
-                    lastCommentTime: undefined,
-                    process: true,
-                    isDelete: false,
-                    createdAt: undefined,
-                    isLinkGroup: true
-                }];
+            const dataRedis = await this.redisService.get(KEY_GET_COMMENT);
+            if (dataRedis) {
+                const links = JSON.parse(dataRedis);
+                return links[port] ?? [];
+            }
+            return [];
         }
         catch (error) {
             return [];
