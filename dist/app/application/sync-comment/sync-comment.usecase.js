@@ -160,6 +160,7 @@ let SyncCommentUseCase = class SyncCommentUseCase {
         const key = `${linkId}_${dataComment.commentCreatedAt.replaceAll("-", "").replaceAll(" ", "").replaceAll(":", "")}`;
         const isExistKey = await this.redisService.checkAndUpdateKey(key);
         if (!isExistKey) {
+            return this.sendComment({ ...dataComment, linkId, postId });
         }
     }
     sendComment(dataComment) {

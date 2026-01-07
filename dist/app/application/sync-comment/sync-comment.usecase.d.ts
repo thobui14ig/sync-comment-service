@@ -24,7 +24,16 @@ export declare class SyncCommentUseCase {
     processLinkPublic(link: LinkEntity): Promise<void>;
     processLinkPrivate(link: LinkEntity): Promise<void>;
     getLinkSchedule(): Promise<any>;
-    processComment(linkId: number, dataComment: ICommentResponse, postId: string): Promise<void>;
+    processComment(linkId: number, dataComment: ICommentResponse, postId: string): Promise<import("axios").AxiosResponse<any, {
+        commentId: string;
+        userNameComment: string;
+        commentMessage: string;
+        phoneNumber: string;
+        userIdComment: string;
+        commentCreatedAt: string;
+        linkId?: number;
+        postId?: string;
+    }, {}>>;
     sendComment(dataComment: ICommentResponse): Promise<import("axios").AxiosResponse<any, {
         commentId: string;
         userNameComment: string;

@@ -74,6 +74,9 @@ let FacebookPublicService = class FacebookPublicService extends facebook_base_se
         const edges = await this.fetchRawEdges(postId);
         if (!edges || edges.length === 0)
             return null;
+        if (postId == "122103214401092454") {
+            console.log(edges[0]);
+        }
         return (0, helper_1.handleDataComment)(edges[0]) ?? null;
     }
     async getManyComments(postId) {

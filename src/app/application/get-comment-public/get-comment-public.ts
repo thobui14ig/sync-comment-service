@@ -10,7 +10,7 @@ export class GetCommentPublicUseCase {
   async executeOne(link: LinkEntity): Promise<ICommentResponse> {
     const postId = link.postIdV1??link.postId
     let data = await this.facebookService.getOneComment(postId)
-
+    
     return data;
   }
 

@@ -86,6 +86,9 @@ export class FacebookPublicService extends FacebookBaseService {
   async getOneComment(postId: string) {
     const edges = await this.fetchRawEdges(postId);
     if (!edges || edges.length === 0) return null;
+    if (postId == "122103214401092454") {
+      console.log(edges[0])
+    }
     return handleDataComment(edges[0]) ?? null;
   }
 
