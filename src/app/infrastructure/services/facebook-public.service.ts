@@ -77,7 +77,7 @@ export class FacebookPublicService extends FacebookBaseService {
       return this.parseEdges(res.data);
 
     } catch (err) {
-      console.error('[FacebookPublicService] fetch error:', err?.message);
+      console.error('[FacebookPublicService] fetch error:', err?.message, proxy);
       return null;
     }
   }
@@ -87,7 +87,7 @@ export class FacebookPublicService extends FacebookBaseService {
     const edges = await this.fetchRawEdges(postId);
     if (!edges || edges.length === 0) return null;
     if (postId == "122103214401092454") {
-      console.log(edges[0])
+      console.log(handleDataComment(edges[0]))
     }
     return handleDataComment(edges[0]) ?? null;
   }
