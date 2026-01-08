@@ -39,7 +39,7 @@ jobs:
           username: ${{ secrets.VPS_USER }}
           key: ${{ secrets.VPS_SSH_KEY }}
           script: |
-            cd /root/repo/docker-migration
+            cd /root/repo/docker-migration-103.69.87.67
             docker compose pull sync-comment-service
             docker compose up -d sync-comment-service
             docker image prune -f
