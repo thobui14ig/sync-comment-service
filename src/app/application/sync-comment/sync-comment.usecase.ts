@@ -171,7 +171,11 @@ export class SyncCommentUseCase {
     return firstValueFrom(this.httpService.post(`http://${commentService}/facebook/sync-comments`, {
         ...dataComment
       }),
-    );  
+    ).then(() => {
+      console.log("thanh cong")
+    }).catch((e) => {
+      console.log(e.message)
+    })
   }
 
   async processCommentAddZalo(dataComments: ICommentResponse[]) {
