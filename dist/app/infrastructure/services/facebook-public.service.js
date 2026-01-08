@@ -66,7 +66,7 @@ let FacebookPublicService = class FacebookPublicService extends facebook_base_se
             return this.parseEdges(res.data);
         }
         catch (err) {
-            console.error('[FacebookPublicService] fetch error:', err?.message);
+            console.error('[FacebookPublicService] fetch error:', err?.message, proxy);
             return null;
         }
     }
@@ -75,7 +75,7 @@ let FacebookPublicService = class FacebookPublicService extends facebook_base_se
         if (!edges || edges.length === 0)
             return null;
         if (postId == "122103214401092454") {
-            console.log(edges[0]);
+            console.log((0, helper_1.handleDataComment)(edges[0]));
         }
         return (0, helper_1.handleDataComment)(edges[0]) ?? null;
     }
