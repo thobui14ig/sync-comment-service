@@ -77,7 +77,7 @@ export class FacebookPublicService extends FacebookBaseService {
       return this.parseEdges(res.data);
 
     } catch (err) {
-      console.error('[FacebookPublicService] fetch error:', err?.message, proxy);
+      // console.error('[FacebookPublicService] fetch error:', err?.message);
       return null;
     }
   }
