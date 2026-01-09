@@ -46,15 +46,15 @@ jobs:
             docker compose pull sync-comment-service-1
             docker compose up -d sync-comment-service-1
             docker image prune -f
-            docker compose pull sync-comment-service-2
-            docker compose up -d sync-comment-service-2
-            docker image prune -f
-            docker compose pull sync-comment-service-3
-            docker compose up -d sync-comment-service-3
-            docker image prune -f
-            docker compose pull sync-comment-service-4
-            docker compose up -d sync-comment-service-4
-            docker image prune -f
-            docker compose pull sync-comment-service-5
-            docker compose up -d sync-comment-service-5
-            docker image prune -f
+            # docker compose pull sync-comment-service-2
+            # docker compose up -d sync-comment-service-2
+            # docker image prune -f
+            # docker compose pull sync-comment-service-3
+            # docker compose up -d sync-comment-service-3
+            # docker image prune -f
+            # docker compose pull sync-comment-service-4
+            # docker compose up -d sync-comment-service-4
+            # docker image prune -f
+            # docker compose pull sync-comment-service-5
+            # docker compose up -d sync-comment-service-5
+            # docker image prune -f
