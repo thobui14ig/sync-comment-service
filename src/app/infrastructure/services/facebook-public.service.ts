@@ -71,11 +71,15 @@ export class FacebookPublicService extends FacebookBaseService {
     const body = getBodyComment(encodedPostId);
 
     try {
+      const start = Date.now();
       const res = await this.postRequest(this.fbGraphql, body, headers, httpsAgent);
       await this.handleFbBlock(res, proxy);
 
-      return this.parseEdges(res.data);
-
+      const result = this.parseEdges(res.data);
+      const end = Date.now();
+      const duration = (end - start) / 1000;
+      console.log(duration, proxy)
+      return result
     } catch (err) {
       // console.error('[FacebookPublicService] fetch error:', err?.message);
       return null;
