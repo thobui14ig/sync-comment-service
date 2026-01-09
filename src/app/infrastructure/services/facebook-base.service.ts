@@ -23,7 +23,7 @@ export abstract class FacebookBaseService {
     } else {
       proxy = await this.proxyRepository.getRandomProxy();
     }
-    
+    console.log(proxy)
     if (!proxy) return null;
     const httpsAgent = getHttpAgent(proxy);
     return { proxy, httpsAgent };
