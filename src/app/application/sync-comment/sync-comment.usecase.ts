@@ -36,6 +36,7 @@ export class SyncCommentUseCase {
     try {
     const linksSchedule = await this.getLinkSchedule()
       const groupPost = groupPostsByType(linksSchedule || []);
+      console.log(1111, (linksSchedule as any[]).length)
 
       for (const element of linksSchedule) {
         const itemPublic = this.linksPublic.find(item => item.id === element.id)
