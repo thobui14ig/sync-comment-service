@@ -5,9 +5,12 @@ import { Module } from '@nestjs/common';
 import { SyncCommentUseCase } from './sync-comment.usecase';
 import { HttpModule } from '@nestjs/axios';
 import { CustomerPhoneRepositoryModule } from '@infrastructure/repositories/customer-phone-repository';
+import { LinkEntity } from '@domain/entities/links.entity';
+import { TypeOrmModule } from '@nestjs/typeorm';
+import { CommentEntity } from '@domain/entities/comment.entity';
 
 @Module({
-  imports: [RedisModule, GetCommentPublicUseCaseModule, GetCommentPrivateUseCaseModule, HttpModule, CustomerPhoneRepositoryModule],
+  imports: [TypeOrmModule.forFeature([CommentEntity]), RedisModule, GetCommentPublicUseCaseModule, GetCommentPrivateUseCaseModule, HttpModule, CustomerPhoneRepositoryModule],
   providers: [SyncCommentUseCase],
   exports: [SyncCommentUseCase],
 })

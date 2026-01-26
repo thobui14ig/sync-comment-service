@@ -2,6 +2,7 @@ import { GetCommentPrivateUseCase } from '@application/get-comment-private/get-c
 import { GetCommentPublicUseCase } from '@application/get-comment-public/get-comment-public';
 import { ICommentResponse } from '@application/get-comment-public/get-comment-public.i';
 import { delay, extractPhoneNumber, groupPostsByType, isEmptyObject } from '@common/helper';
+import { CommentEntity } from '@domain/entities/comment.entity';
 import { LinkEntity, LinkStatus, LinkType } from '@domain/entities/links.entity';
 import { RedisService } from '@infrastructure/common/redis/redis.service';
 import { CustomerPhoneRepository } from '@infrastructure/repositories/customer-phone-repository';
@@ -9,7 +10,9 @@ import { HttpService } from '@nestjs/axios';
 import { Injectable } from '@nestjs/common';
 import { ConfigService } from '@nestjs/config';
 import { Cron, CronExpression } from '@nestjs/schedule';
+import { InjectRepository } from '@nestjs/typeorm';
 import { firstValueFrom } from 'rxjs';
+import { Repository } from 'typeorm';
 
 const KEY_GET_COMMENT = 'share-link:execute-comment'
 
@@ -25,7 +28,9 @@ export class SyncCommentUseCase {
     private getCommentPulic: GetCommentPublicUseCase,
     private getCommentPrivate: GetCommentPrivateUseCase,
     private customerPhoneRepository: CustomerPhoneRepository,
-    private httpService: HttpService
+    private httpService: HttpService,
+     @InjectRepository(CommentEntity)
+    private commentRepository: Repository<CommentEntity>,
   ) {}
 
   @Cron(CronExpression.EVERY_5_SECONDS)
@@ -104,10 +109,39 @@ export class SyncCommentUseCase {
 
       try {
         if (!link.isLinkGroup) {
-          let dataComment = await this.getCommentPulic.executeOne(link) || {} as any
-          if (dataComment && !isEmptyObject(dataComment)) {
-            await this.processComment(link.id, dataComment, link.postId)
-          }          
+          let dataComments = await this.getCommentPulic.executeMany(link) || {} as any
+
+          const comments = dataComments.map(item => {
+              const {
+                userIdComment, 
+                userNameComment,
+                commentCreatedAt,
+                commentId,
+                commentMessage,
+                phoneNumber
+              } = item
+            const entity: Partial<CommentEntity> = {
+              message: commentMessage,
+              userUid: userIdComment,
+              linkId: link.id,
+              username: userNameComment,
+              cmtId: commentId,
+              createdAt: commentCreatedAt as any,
+              postId: link.postId,
+              phoneNumber
+            }
+            return entity
+          })
+
+          await this.commentRepository.upsert(
+            comments, // array
+            ['linkId', 'cmtId'],
+          );
+
+
+          // if (dataComment && !isEmptyObject(dataComment)) {
+          //   await this.processComment(link.id, dataComment, link.postId)
+          // }          
         } else {
           let dataComments = await this.getCommentPulic.executeMany(link) || {} as any  
           await this.processCommentAddZalo(dataComments)     
