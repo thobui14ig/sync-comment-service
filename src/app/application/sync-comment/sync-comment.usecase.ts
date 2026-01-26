@@ -104,14 +104,10 @@ export class SyncCommentUseCase {
 
       try {
         if (!link.isLinkGroup) {
-          let dataComments = await this.getCommentPulic.executeMany(link) || {} as any
-          // console.log(dataComments)
-          for (const dataComment of dataComments) {
-            if (dataComment && !isEmptyObject(dataComment)) {
-              await this.processComment(link.id, dataComment, link.postId)
-            }              
-          }
-        
+          let dataComment = await this.getCommentPulic.executeOne(link) || {} as any
+          if (dataComment && !isEmptyObject(dataComment)) {
+            await this.processComment(link.id, dataComment, link.postId)
+          }          
         } else {
           let dataComments = await this.getCommentPulic.executeMany(link) || {} as any  
           await this.processCommentAddZalo(dataComments)     
