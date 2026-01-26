@@ -134,8 +134,11 @@ export class SyncCommentUseCase {
           })
 
           await this.commentRepository.upsert(
-            comments, // array
-            ['linkId', 'cmtId'],
+            comments,
+            {
+              conflictPaths: ['linkId', 'cmtId'],
+              skipUpdateIfNoValuesChanged: true,
+            },
           );
 
 
