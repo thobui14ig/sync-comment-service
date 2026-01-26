@@ -2,7 +2,7 @@ import { GetCommentPrivateUseCase } from '@application/get-comment-private/get-c
 import { GetCommentPublicUseCase } from '@application/get-comment-public/get-comment-public';
 import { ICommentResponse } from '@application/get-comment-public/get-comment-public.i';
 import { delay, extractPhoneNumber, groupPostsByType, isEmptyObject } from '@common/helper';
-import { LinkEntity, LinkType } from '@domain/entities/links.entity';
+import { LinkEntity, LinkStatus, LinkType } from '@domain/entities/links.entity';
 import { RedisService } from '@infrastructure/common/redis/redis.service';
 import { CustomerPhoneRepository } from '@infrastructure/repositories/customer-phone-repository';
 import { HttpService } from '@nestjs/axios';
