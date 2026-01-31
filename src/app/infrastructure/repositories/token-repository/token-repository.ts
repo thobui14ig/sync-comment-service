@@ -1,4 +1,4 @@
-import { TokenEntity, TokenStatus } from '@domain/entities/token.entity';
+import { TokenEntity, TokenHandle, TokenStatus } from '@domain/entities/token.entity';
 import { Injectable } from '@nestjs/common';
 import { InjectRepository } from '@nestjs/typeorm';
 import { In, IsNull, Not, Repository } from 'typeorm';
@@ -14,7 +14,7 @@ export class TokenRepository {
     return await this.repo.findOne({
       where: {
         status: In([TokenStatus.ACTIVE]),
-        // tokenValueV1: Not(IsNull()),
+        type: TokenHandle.CRAWL_CMT,
       }
     })
   }

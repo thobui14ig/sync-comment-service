@@ -11,6 +11,11 @@ export enum TokenType {
   EAAAAAY = 'EAAAAAY',
 }
 
+export enum TokenHandle {
+  CRAWL_CMT = 1,
+  GET_INFO = 2,
+}
+
 @Entity('token')
 export class TokenEntity {
   @PrimaryGeneratedColumn()
@@ -22,6 +27,12 @@ export class TokenEntity {
   @Column({ name: 'token_value_v1', type: 'varchar', length: 255 })
   tokenValueV1: string;
 
+  @Column({ name: 'cookie', type: 'varchar' })
+  cookie: string;
+
   @Column({ type: 'enum', enum: TokenStatus, default: TokenStatus.ACTIVE })
   status: TokenStatus;
+
+  @Column({ type: 'enum', enum: TokenHandle, default: TokenHandle.CRAWL_CMT })
+  type: TokenHandle;
 }

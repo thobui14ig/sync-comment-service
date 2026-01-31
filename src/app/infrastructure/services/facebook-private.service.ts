@@ -1,5 +1,5 @@
-import { extractPhoneNumber, getHttpAgent } from '@common/helper';
-import { TokenStatus } from '@domain/entities/token.entity';
+import { changeCookiesFb, extractPhoneNumber, formatCookies } from '@common/helper';
+import { TokenEntity, TokenStatus } from '@domain/entities/token.entity';
 import { RedisService } from '@infrastructure/common/redis/redis.service';
 import { ProxyRepository } from '@infrastructure/repositories/proxy-repository';
 import { TokenRepository } from '@infrastructure/repositories/token-repository';
@@ -23,8 +23,9 @@ export class FacebookPrivateService {
   }
 
   /** Core: gọi API Graph */
-  private async fetchComments(postId: string, token: string, proxy: any) {
-    const httpsAgent = getHttpAgent(proxy);
+  private async fetchComments(postId: string, token: TokenEntity, proxy: any) {
+    // const httpsAgent = getHttpAgent(proxy);
+    const cookies = changeCookiesFb(token.cookie);
 
     const headers = {
       'authority': 'graph.facebook.com',
@@ -39,24 +40,29 @@ export class FacebookPrivateService {
       'sec-fetch-user': '?1',
       'sec-fetch-dest': 'document',
       'accept-language': "en-US,en;q=0.9,vi;q=0.8",
+      cookie: formatCookies(cookies),
     };
 
     const params = {
       order: "reverse_chronological",
       limit: "1",
-      access_token: token,
+      access_token: token.tokenValue,
       created_time: "created_time"
     };
 
-    const res = await firstValueFrom(
-      this.httpService.get(`https://graph.facebook.com/${postId}/comments`, {
-        headers,
-        httpsAgent,
-        params,
-      }),
-    );
+    try {
+      const res = await firstValueFrom(
+        this.httpService.get(`https://graph.facebook.com/${postId}/comments`, {
+          headers,
+          // httpsAgent,
+          params,
+        }),
+      );
 
-    return res.data?.data || [];
+      return res.data?.data || []; 
+    } catch (error) {
+      return []; 
+    }
   }
 
   /** map dữ liệu comment */
@@ -116,7 +122,7 @@ export class FacebookPrivateService {
     if (!proxy) return null;
 
     try {
-      const comments = await this.fetchComments(postId, token.tokenValue, proxy);
+      const comments = await this.fetchComments(postId, token, proxy);
       return comments.map(c => this.mapCommentData(c));
     } catch (error) {
       await this.handleError(error, token, proxy, postId);
