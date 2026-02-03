@@ -3,7 +3,7 @@ import { GetCommentPublicUseCase } from '@application/get-comment-public/get-com
 import { ICommentResponse } from '@application/get-comment-public/get-comment-public.i';
 import { delay, extractPhoneNumber, groupPostsByType, isEmptyObject } from '@common/helper';
 import { CommentEntity } from '@domain/entities/comment.entity';
-import { LinkEntity, LinkStatus, LinkType } from '@domain/entities/links.entity';
+import { LinkEntity, LinkType } from '@domain/entities/links.entity';
 import { RedisService } from '@infrastructure/common/redis/redis.service';
 import { CustomerPhoneRepository } from '@infrastructure/repositories/customer-phone-repository';
 import { HttpService } from '@nestjs/axios';
@@ -41,7 +41,6 @@ export class SyncCommentUseCase {
     try {
     const linksSchedule = await this.getLinkSchedule()
       const groupPost = groupPostsByType(linksSchedule || []);
-      console.log(1111, (linksSchedule as any[]).length)
 
       for (const element of linksSchedule) {
         const itemPublic = this.linksPublic.find(item => item.id === element.id)
@@ -110,6 +109,7 @@ export class SyncCommentUseCase {
       try {
         if (!link.isLinkGroup) {
           let dataComments = await this.getCommentPulic.executeMany(link) || {} as any
+          console.log(link.postId, dataComments)
 
           const comments = dataComments.map(item => {
               const {
