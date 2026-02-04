@@ -32,9 +32,8 @@ export abstract class FacebookBaseService {
   /** Wrapper request POST */
   protected async postRequest(url: string, body: any, headers: any, httpsAgent: any) {
     return firstValueFrom(
-      // this.httpService.post(url, body, { headers, httpsAgent })
-      this.httpService.post(url, body, { headers })
-
+      this.httpService.post(url, body, { headers, httpsAgent })
+      // this.httpService.post(url, body, { headers })
     );
   }
 
