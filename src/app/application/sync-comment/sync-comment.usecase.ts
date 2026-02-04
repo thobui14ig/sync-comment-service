@@ -40,7 +40,7 @@ export class SyncCommentUseCase {
 
     try {
     const linksSchedule = await this.getLinkSchedule()
-      const groupPost = groupPostsByType(linksSchedule || []);
+      const groupPost = groupPostsByType(linksSchedule as any || []);
 
       for (const element of linksSchedule) {
         const itemPublic = this.linksPublic.find(item => item.id === element.id)
@@ -171,7 +171,7 @@ export class SyncCommentUseCase {
       if (!linkRuning) { break };
 
       try {
-        const dataComment = await this.getCommentPrivate.executeOne(link.postId)
+        const dataComment = await this.getCommentPrivate.executeOne(link)
         if (dataComment && !isEmptyObject(dataComment)) {
           await this.processComment(link.id, dataComment, link.postId)
         }
