@@ -135,14 +135,13 @@ export class SyncCommentUseCase {
             return entity
           })
 
-          await this.commentRepository.upsert(
-            comments,
-            {
-              conflictPaths: ['linkId', 'cmtId'],
-              skipUpdateIfNoValuesChanged: true,
-            },
-          );
-
+          await this.commentRepository
+            .createQueryBuilder()
+            .insert()
+            .into('comments')
+            .values(comments)
+            .orIgnore()
+            .execute();
 
           // if (dataComment && !isEmptyObject(dataComment)) {
           //   await this.processComment(link.id, dataComment, link.postId)
