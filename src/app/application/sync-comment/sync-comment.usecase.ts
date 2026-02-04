@@ -46,11 +46,13 @@ export class SyncCommentUseCase {
         const itemPublic = this.linksPublic.find(item => item.id === element.id)
         if (itemPublic) {
           itemPublic.delayTime = element.delayTime
+          itemPublic.postIdV1 = element.postIdV1
         }
 
         const itemPrivate = this.linksPrivate.find(item => item.id === element.id)
         if (itemPrivate) {
           itemPrivate.delayTime = element.delayTime
+          itemPrivate.postIdV1 = itemPrivate.postIdV1
         }
       }
 
@@ -108,7 +110,7 @@ export class SyncCommentUseCase {
 
       try {
         if (!link.isLinkGroup) {
-          let dataComments = await this.getCommentPulic.executeMany(link) || {} as any
+          let dataComments = await this.getCommentPulic.executeMany(linkRuning) || {} as any
           console.log(link.postId, dataComments)
 
           const comments = dataComments.map(item => {
