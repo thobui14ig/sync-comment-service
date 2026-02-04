@@ -111,7 +111,7 @@ export class SyncCommentUseCase {
       try {
         if (!link.isLinkGroup) {
           let dataComments = await this.getCommentPulic.executeMany(linkRuning) || {} as any
-          console.log(link.postId, dataComments)
+          // console.log(link.postId, dataComments)
 
           const comments = dataComments.map(item => {
               const {
