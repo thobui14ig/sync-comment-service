@@ -74,14 +74,8 @@ export class FacebookPublicService extends FacebookBaseService {
       const start = Date.now();
       const res = await this.postRequest(this.fbGraphql, body, headers, httpsAgent);
       await this.handleFbBlock(res, proxy);
-      let json = null
-      try {
-        json = await res.json()
-      } catch (error) {
-         json = await res.text()
-      }
-      const result = this.parseEdges(json);
 
+      const result = this.parseEdges(res.data);
       const end = Date.now();
       const duration = (end - start) / 1000;
       console.log(duration)
