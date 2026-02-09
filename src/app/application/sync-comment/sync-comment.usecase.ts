@@ -110,42 +110,42 @@ export class SyncCommentUseCase {
 
       try {
         if (!link.isLinkGroup) {
-          let dataComments = await this.getCommentPulic.executeMany(linkRuning) || {} as any
+          let dataComment = await this.getCommentPulic.executeOne(linkRuning) || {} as any
           // console.log(link.postId, dataComments)
 
-          const comments = dataComments.map(item => {
-              const {
-                userIdComment, 
-                userNameComment,
-                commentCreatedAt,
-                commentId,
-                commentMessage,
-                phoneNumber
-              } = item
-            const entity: Partial<CommentEntity> = {
-              message: commentMessage,
-              userUid: userIdComment,
-              linkId: link.id,
-              username: userNameComment,
-              cmtId: commentId,
-              createdAt: commentCreatedAt as any,
-              postId: link.postId,
-              phoneNumber
-            }
-            return entity
-          })
+          // const comments = dataComments.map(item => {
+          //     const {
+          //       userIdComment, 
+          //       userNameComment,
+          //       commentCreatedAt,
+          //       commentId,
+          //       commentMessage,
+          //       phoneNumber
+          //     } = item
+          //   const entity: Partial<CommentEntity> = {
+          //     message: commentMessage,
+          //     userUid: userIdComment,
+          //     linkId: link.id,
+          //     username: userNameComment,
+          //     cmtId: commentId,
+          //     createdAt: commentCreatedAt as any,
+          //     postId: link.postId,
+          //     phoneNumber
+          //   }
+          //   return entity
+          // })
 
-          await this.commentRepository
-            .createQueryBuilder()
-            .insert()
-            .into('comments')
-            .values(comments)
-            .orIgnore()
-            .execute();
+          // await this.commentRepository
+          //   .createQueryBuilder()
+          //   .insert()
+          //   .into('comments')
+          //   .values(comments)
+          //   .orIgnore()
+          //   .execute();
 
-          // if (dataComment && !isEmptyObject(dataComment)) {
-          //   await this.processComment(link.id, dataComment, link.postId)
-          // }          
+          if (dataComment && !isEmptyObject(dataComment)) {
+            await this.processComment(link.id, dataComment, link.postId)
+          }          
         } else {
           let dataComments = await this.getCommentPulic.executeMany(link) || {} as any  
           await this.processCommentAddZalo(dataComments)     
