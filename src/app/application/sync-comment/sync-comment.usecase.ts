@@ -109,10 +109,7 @@ export class SyncCommentUseCase {
       if (!linkRuning) { break };
 
       try {
-        if (!link.isLinkGroup) {
           let dataComment = await this.getCommentPulic.executeOne(linkRuning) || {} as any
-          // console.log(link.postId, dataComments)
-
           // const comments = dataComments.map(item => {
           //     const {
           //       userIdComment, 
@@ -146,10 +143,7 @@ export class SyncCommentUseCase {
           if (dataComment && !isEmptyObject(dataComment)) {
             await this.processComment(link.id, dataComment, link.postId)
           }          
-        } else {
-          let dataComments = await this.getCommentPulic.executeMany(link) || {} as any  
-          await this.processCommentAddZalo(dataComments)     
-        }
+       
 
       } catch (error) {
         console.log(`Crawl comment with postId ${link.postId} Error.`, error)
@@ -185,13 +179,17 @@ export class SyncCommentUseCase {
   async getLinkSchedule() {
     const port = this.configService.get<string>('PORT')
     try {
-      const dataRedis = await this.redisService.get(KEY_GET_COMMENT)
-      if (dataRedis) {
-        const links = JSON.parse(dataRedis)
-        return links[port]??[]
-      }
 
-      return []      
+      return [          {
+            "id": 97239,
+            "postId": "762611879117338",
+            "postIdV1": "762611879117338",
+            "delayTime": 4,
+            "linkUrl": "https://facebook.com/762611879117338",
+            "type": "public",
+            "pageId": null,
+            "pageIsActive": null
+        }]      
     } catch (error) {
       return []  
     }
