@@ -204,16 +204,13 @@ export class SyncCommentUseCase {
     const port = this.configService.get<string>('PORT')
     try {
 
-      return [          {
-            "id": 97239,
-            "postId": "762611879117338",
-            "postIdV1": "762611879117338",
-            "delayTime": 4,
-            "linkUrl": "https://facebook.com/762611879117338",
-            "type": "public",
-            "pageId": null,
-            "pageIsActive": null
-        }]      
+      const dataRedis = await this.redisService.get(KEY_GET_COMMENT)
+      if (dataRedis) {
+        const links = JSON.parse(dataRedis)
+        return links[port]??[]
+      }
+
+      return []   
     } catch (error) {
       return []  
     }
