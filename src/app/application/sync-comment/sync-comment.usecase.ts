@@ -141,9 +141,33 @@ export class SyncCommentUseCase {
           //   .execute();
 
           if (dataComment && !isEmptyObject(dataComment)) {
-            await this.processComment(link.id, dataComment, link.postId)
-          }          
-       
+            const {
+                userIdComment, 
+                userNameComment,
+                commentCreatedAt,
+                commentId,
+                commentMessage,
+                phoneNumber
+              } = dataComment
+            const entity: Partial<CommentEntity> = {
+              message: commentMessage,
+              userUid: userIdComment,
+              linkId: link.id,
+              username: userNameComment,
+              cmtId: commentId,
+              createdAt: commentCreatedAt as any,
+              postId: link.postId,
+              phoneNumber
+            }
+            // await this.processComment(link.id, dataComment, link.postId)
+            await this.commentRepository
+              .createQueryBuilder()
+              .insert()
+              .into('comments')
+              .values(entity)
+              .orIgnore()
+              .execute();
+          }     
 
       } catch (error) {
         console.log(`Crawl comment with postId ${link.postId} Error.`, error)
