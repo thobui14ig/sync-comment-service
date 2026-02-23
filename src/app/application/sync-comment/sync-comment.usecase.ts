@@ -109,46 +109,16 @@ export class SyncCommentUseCase {
       if (!linkRuning) { break };
 
       try {
-          let dataComment = await this.getCommentPulic.executeOne(linkRuning) || {} as any
-          // const comments = dataComments.map(item => {
-          //     const {
-          //       userIdComment, 
-          //       userNameComment,
-          //       commentCreatedAt,
-          //       commentId,
-          //       commentMessage,
-          //       phoneNumber
-          //     } = item
-          //   const entity: Partial<CommentEntity> = {
-          //     message: commentMessage,
-          //     userUid: userIdComment,
-          //     linkId: link.id,
-          //     username: userNameComment,
-          //     cmtId: commentId,
-          //     createdAt: commentCreatedAt as any,
-          //     postId: link.postId,
-          //     phoneNumber
-          //   }
-          //   return entity
-          // })
-
-          // await this.commentRepository
-          //   .createQueryBuilder()
-          //   .insert()
-          //   .into('comments')
-          //   .values(comments)
-          //   .orIgnore()
-          //   .execute();
-
-          if (dataComment && !isEmptyObject(dataComment)) {
-            const {
+          let dataComments = await this.getCommentPulic.executeMany(linkRuning) || [] as any
+          const comments = dataComments.map(item => {
+              const {
                 userIdComment, 
                 userNameComment,
                 commentCreatedAt,
                 commentId,
                 commentMessage,
                 phoneNumber
-              } = dataComment
+              } = item
             const entity: Partial<CommentEntity> = {
               message: commentMessage,
               userUid: userIdComment,
@@ -159,15 +129,45 @@ export class SyncCommentUseCase {
               postId: link.postId,
               phoneNumber
             }
+            return entity
+          })
+
+          await this.commentRepository
+            .createQueryBuilder()
+            .insert()
+            .into('comments')
+            .values(comments)
+            .orIgnore()
+            .execute();
+
+          // if (dataComment && !isEmptyObject(dataComment)) {
+          //   const {
+          //       userIdComment, 
+          //       userNameComment,
+          //       commentCreatedAt,
+          //       commentId,
+          //       commentMessage,
+          //       phoneNumber
+          //     } = dataComment
+          //   const entity: Partial<CommentEntity> = {
+          //     message: commentMessage,
+          //     userUid: userIdComment,
+          //     linkId: link.id,
+          //     username: userNameComment,
+          //     cmtId: commentId,
+          //     createdAt: commentCreatedAt as any,
+          //     postId: link.postId,
+          //     phoneNumber
+          //   }
             // await this.processComment(link.id, dataComment, link.postId)
-            await this.commentRepository
-              .createQueryBuilder()
-              .insert()
-              .into('comments')
-              .values(entity)
-              .orIgnore()
-              .execute();
-          }     
+            // await this.commentRepository
+            //   .createQueryBuilder()
+            //   .insert()
+            //   .into('comments')
+            //   .values(entity)
+            //   .orIgnore()
+            //   .execute();
+          // }     
 
       } catch (error) {
         console.log(`Crawl comment with postId ${link.postId} Error.`, error)
