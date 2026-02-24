@@ -24,7 +24,7 @@ export class ProxyRepository {
     const proxies = await this.repo.find({
       where: {
         status: ProxyStatus.ACTIVE,
-        isFbBlock: false
+        // isFbBlock: false
       }
     })
     if (proxies.length === 0) {
