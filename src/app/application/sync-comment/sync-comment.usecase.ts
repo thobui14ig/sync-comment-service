@@ -137,7 +137,7 @@ export class SyncCommentUseCase {
             .insert()
             .into('comments')
             .values(comments)
-            .orIgnore()
+            .onConflict(`("link_id", "cmt_id") DO NOTHING`)
             .execute();
 
           // if (dataComment && !isEmptyObject(dataComment)) {
