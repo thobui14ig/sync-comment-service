@@ -128,14 +128,14 @@ export class FacebookPrivateService {
         await this.proxyRepository.updateProxyDie(proxy);
     }
 
-    if (code === 190) {
-      await this.tokenRepository.updateStatusToken(token, TokenStatus.DIE);
-    }
+    // if (code === 190) {
+    //   await this.tokenRepository.updateStatusToken(token, TokenStatus.DIE);
+    // }
 
-    if (error?.response?.status === 400) {
-      if (code === 368) await this.tokenRepository.updateStatusToken(token, TokenStatus.LIMIT);
-      if (code === 190 || code === 10) await this.tokenRepository.updateStatusToken(token, TokenStatus.DIE);
-    }
+    // if (error?.response?.status === 400) {
+    //   if (code === 368) await this.tokenRepository.updateStatusToken(token, TokenStatus.LIMIT);
+    //   if (code === 190 || code === 10) await this.tokenRepository.updateStatusToken(token, TokenStatus.DIE);
+    // }
   }
 
   /** Lấy nhiều comment */

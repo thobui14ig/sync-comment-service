@@ -22,15 +22,4 @@ export class TokenRepository {
   updateStatusToken(token: TokenEntity, status: TokenStatus) {
     return this.repo.save({ ...token, status })
   }
-
-  updateTokenByTokenValue(token: Partial<TokenEntity>) {
-    return this.repo
-      .createQueryBuilder()
-      .update('token')
-      .set({
-        status: token.status
-      })
-      .where('tokenValue = :token or tokenValueV1 = :token1', { token: token.tokenValue, token1: token.tokenValue })
-      .execute();
-  }
 }
