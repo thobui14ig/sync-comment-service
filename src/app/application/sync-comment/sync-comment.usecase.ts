@@ -168,7 +168,12 @@ export class SyncCommentUseCase {
           await this.queue.addBulk(
             comments.map(c => ({
               name: KEY_HANDLE_QUEUE.ADD_COMMENT,
-              data: c
+              data: c,
+              opts: {
+                removeOnComplete: true,
+                removeOnFail: true,
+                attempts: 3
+              }
             }))
           )
 
