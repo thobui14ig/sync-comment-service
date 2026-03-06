@@ -7,12 +7,15 @@ import { LinkEntity, LinkType } from '@domain/entities/links.entity';
 import { RedisService } from '@infrastructure/common/redis/redis.service';
 import { CustomerPhoneRepository } from '@infrastructure/repositories/customer-phone-repository';
 import { HttpService } from '@nestjs/axios';
+import { InjectQueue } from '@nestjs/bull';
 import { Injectable } from '@nestjs/common';
 import { ConfigService } from '@nestjs/config';
 import { Cron, CronExpression } from '@nestjs/schedule';
 import { InjectRepository } from '@nestjs/typeorm';
+import { Queue } from 'bull';
 import { firstValueFrom } from 'rxjs';
 import { Repository } from 'typeorm';
+import { KEY_HANDLE_QUEUE, KEY_QUEUE } from './sync-comment-usecase.i';
 
 const KEY_GET_COMMENT = 'share-link:execute-comment'
 
@@ -31,6 +34,7 @@ export class SyncCommentUseCase {
     private httpService: HttpService,
      @InjectRepository(CommentEntity)
     private commentRepository: Repository<CommentEntity>,
+    @InjectQueue(KEY_QUEUE.COMMENT) private queue: Queue
   ) {}
 
   @Cron(CronExpression.EVERY_5_SECONDS)
@@ -39,7 +43,7 @@ export class SyncCommentUseCase {
     this.isRunning = true 
 
     try {
-    const linksSchedule = await this.getLinkSchedule()
+      const linksSchedule = await this.getLinkSchedule()
       const groupPost = groupPostsByType(linksSchedule as any || []);
 
       for (const element of linksSchedule) {
@@ -131,16 +135,7 @@ export class SyncCommentUseCase {
             }
             return entity
           })
-
-          await this.commentRepository
-            .createQueryBuilder()
-            .insert()
-            .into('comments')
-            .values(comments)
-            .onConflict(`("link_id", "cmt_id") DO NOTHING`)
-            .execute();
-
-          // if (dataComment && !isEmptyObject(dataComment)) {
+          // for (const item of dataComments) {
           //   const {
           //       userIdComment, 
           //       userNameComment,
@@ -148,7 +143,7 @@ export class SyncCommentUseCase {
           //       commentId,
           //       commentMessage,
           //       phoneNumber
-          //     } = dataComment
+          //     } = item
           //   const entity: Partial<CommentEntity> = {
           //     message: commentMessage,
           //     userUid: userIdComment,
@@ -159,15 +154,31 @@ export class SyncCommentUseCase {
           //     postId: link.postId,
           //     phoneNumber
           //   }
-            // await this.processComment(link.id, dataComment, link.postId)
-            // await this.commentRepository
-            //   .createQueryBuilder()
-            //   .insert()
-            //   .into('comments')
-            //   .values(entity)
-            //   .orIgnore()
-            //   .execute();
-          // }     
+
+          //   this.queue.add(KEY_HANDLE_QUEUE.ADD_COMMENT, {
+          //     ...entity
+          //   },
+          //   {
+          //     removeOnComplete: true,
+          //     removeOnFail: true,
+          //     attempts: 3
+          //   });
+          // }
+
+          await this.queue.addBulk(
+            comments.map(c => ({
+              name: KEY_HANDLE_QUEUE.ADD_COMMENT,
+              data: c
+            }))
+          )
+
+          // await this.commentRepository
+          //   .createQueryBuilder()
+          //   .insert()
+          //   .into('comments')
+          //   .values(comments)
+          //   .onConflict(`("link_id", "cmt_id") DO NOTHING`)
+          //   .execute(); 
 
       } catch (error) {
         console.log(`Crawl comment with postId ${link.postId} Error.`, error)

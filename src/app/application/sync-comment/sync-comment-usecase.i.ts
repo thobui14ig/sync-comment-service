@@ -6,3 +6,11 @@ export interface CommentData {
   userIdComment: string;
   commentCreatedAt: string;
 }
+
+export enum KEY_QUEUE {
+    COMMENT = 'comment'
+}
+
+export enum KEY_HANDLE_QUEUE {
+    ADD_COMMENT = 'add-comment',
+}
