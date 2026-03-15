@@ -7,40 +7,40 @@ import Redis from 'ioredis';
 export class RedisService {
     constructor(@InjectRedis() private readonly redis: Redis) { }
 
-    async checkAndUpdateKey(newKey: string): Promise<boolean> {
-        try {
-            const [linkId, newDateStr] = newKey.split('_');
-            const newDate = parseInt(newDateStr, 10);
+    // async checkAndUpdateKey(newKey: string): Promise<boolean> {
+    //     try {
+    //         const [linkId, newDateStr] = newKey.split('_');
+    //         const newDate = parseInt(newDateStr, 10);
 
-            // Lấy timestamp đã lưu
-            const lastTimestampStr = await this.redis.get(linkId);
-            const lastTimestamp = lastTimestampStr ? parseInt(lastTimestampStr, 10) : null;
+    //         // Lấy timestamp đã lưu
+    //         const lastTimestampStr = await this.redis.get(linkId);
+    //         const lastTimestamp = lastTimestampStr ? parseInt(lastTimestampStr, 10) : null;
 
-            // Nếu đã có timestamp và newDate <= lastTimestamp → comment cũ → bỏ
-            if (lastTimestamp && newDate <= lastTimestamp) {
-                return true; // nghĩa là COMMENT ĐÃ TỒN TẠI hoặc CŨ
-            }
+    //         // Nếu đã có timestamp và newDate <= lastTimestamp → comment cũ → bỏ
+    //         if (lastTimestamp && newDate <= lastTimestamp) {
+    //             return true; // nghĩa là COMMENT ĐÃ TỒN TẠI hoặc CŨ
+    //         }
 
-            // Ngược lại: comment mới → cập nhật timestamp
-            await this.redis.set(linkId, newDate.toString());
+    //         // Ngược lại: comment mới → cập nhật timestamp
+    //         await this.redis.set(linkId, newDate.toString());
 
-            return false; // comment mới → xử lý
-        } catch (error) {
-            this.SLAVEOF();
-            return false;
-        }
-    }
+    //         return false; // comment mới → xử lý
+    //     } catch (error) {
+    //         this.SLAVEOF();
+    //         return false;
+    //     }
+    // }
 
 
-    async SLAVEOF() {
-        await this.redis.call('SLAVEOF', ['NO', 'ONE']);
+    // async SLAVEOF() {
+    //     await this.redis.call('SLAVEOF', ['NO', 'ONE']);
 
-        return this.clearAll()
-    }
+    //     return this.clearAll()
+    // }
 
-    async clearAll() {
-        await this.redis.flushall();
-    }
+    // async clearAll() {
+    //     await this.redis.flushall();
+    // }
 
     rpush(key: string, body) {
         return this.redis.rpush(key, JSON.stringify(body));
