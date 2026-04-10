@@ -14,7 +14,7 @@ export abstract class FacebookBaseService {
 
   /** lấy proxy và httpsAgent */
   protected async getProxyAgent() {
-    const dataRedis = await this.redisService.get(LoadResource.PROXY)
+    const dataRedis = await this.redisService.get(LoadResource.PROXY_CMT)
     let proxy = null
     if (dataRedis) {
       const proxies = JSON.parse(dataRedis)

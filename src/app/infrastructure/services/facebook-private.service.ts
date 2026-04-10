@@ -143,7 +143,7 @@ export class FacebookPrivateService {
     const token = await this.tokenRepository.getTokenCrawCmtActiveFromDb();
     if (!token) return null;
 
-    const dataRedis = await this.redisService.get(LoadResource.PROXY)
+    const dataRedis = await this.redisService.get(LoadResource.PROXY_CMT)
     let proxy = null
     if (dataRedis) {
       const proxies = JSON.parse(dataRedis)
