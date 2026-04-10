@@ -14,7 +14,7 @@ import { Cron, CronExpression } from '@nestjs/schedule';
 import { InjectRepository } from '@nestjs/typeorm';
 import { Queue } from 'bull';
 import { firstValueFrom } from 'rxjs';
-import { Repository } from 'typeorm';
+import { IsNull, Repository } from 'typeorm';
 import { KEY_HANDLE_QUEUE, KEY_QUEUE } from './sync-comment-usecase.i';
 
 const KEY_GET_COMMENT = 'share-link:execute-comment'
@@ -24,6 +24,7 @@ export class SyncCommentUseCase {
   linksPublic: LinkEntity[] = []
   linksPrivate: LinkEntity[] = []
   isRunning = false
+  speed = 0
 
   constructor(
     private configService: ConfigService,
@@ -60,7 +61,7 @@ export class SyncCommentUseCase {
         }
       }
 
-      return Promise.all([this.handleStartMonitoring((groupPost.public || []), LinkType.PUBLIC), this.handleStartMonitoring((groupPost.private || []), LinkType.PRIVATE)])      
+      return Promise.all([this.handleStartMonitoring((groupPost.public || []), LinkType.PUBLIC)])      
     } catch (error) {
       console.log(error)
     } finally {
@@ -191,7 +192,7 @@ export class SyncCommentUseCase {
         const end = Date.now();
         const duration = (end - start) / 1000;
         // console.log(duration)
-        // this.speed = duration
+        this.speed = duration
         await delay((linkRuning.delayTime) * 1000)
       }
 

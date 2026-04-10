@@ -10,6 +10,7 @@ import { CommentEntity } from '@domain/entities/comment.entity';
 import { SyncCommentUseCaseModule } from '@application/sync-comment/sync-comment.module';
 import { ScheduleModule } from '@nestjs/schedule';
 import { CustomerPhoneEntity } from '@domain/entities/customer-phone.entity';
+import { AppControllerModule } from './app/controllers/app.controller.module';
 
 @Module({
   imports: [
@@ -39,7 +40,8 @@ import { CustomerPhoneEntity } from '@domain/entities/customer-phone.entity';
       }),
     }),
     SyncCommentUseCaseModule,
-    ScheduleModule.forRoot()
+    ScheduleModule.forRoot(),
+    AppControllerModule
   ],
   controllers: [],
   providers: [],
