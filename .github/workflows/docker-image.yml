@@ -49,3 +49,6 @@ jobs:
             docker compose pull sync-comment-service-2
             docker compose up -d sync-comment-service-2
             docker image prune -f
+            docker compose pull sync-comment-service-7
+            docker compose up -d sync-comment-service-7
+            docker image prune -f
