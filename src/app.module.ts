@@ -26,19 +26,6 @@ import { AppControllerModule } from './app/controllers/app.controller.module';
       }),
       inject: [ConfigService],
     }),
-    TypeOrmModule.forRootAsync({
-      imports: [ConfigModule],
-      inject: [ConfigService],
-      useFactory: (configService: ConfigService): TypeOrmModuleOptions => ({
-        type: configService.get<string>('DB_TYPE') as any,
-        host: configService.get<string>('DB_HOST'),
-        port: parseInt(configService.get<string>('DB_PORT', '3306'), 10),
-        username: configService.get<string>('DB_USER_NAME'),
-        password: configService.get<string>('DB_PASSWORD'),
-        database: configService.get<string>('DB_DATABASE'),
-        entities: [ProxyEntity, TokenEntity, LinkEntity, VpsEntity, CommentEntity, CustomerPhoneEntity],
-      }),
-    }),
     SyncCommentUseCaseModule,
     ScheduleModule.forRoot(),
     AppControllerModule

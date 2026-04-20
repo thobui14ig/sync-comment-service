@@ -1,20 +1,17 @@
 import { GetCommentPrivateUseCase } from '@application/get-comment-private/get-comment-private';
 import { GetCommentPublicUseCase } from '@application/get-comment-public/get-comment-public';
 import { ICommentResponse } from '@application/get-comment-public/get-comment-public.i';
-import { delay, extractPhoneNumber, groupPostsByType, isEmptyObject } from '@common/helper';
+import { delay, groupPostsByType } from '@common/helper';
 import { CommentEntity } from '@domain/entities/comment.entity';
 import { LinkEntity, LinkType } from '@domain/entities/links.entity';
 import { RedisService } from '@infrastructure/common/redis/redis.service';
-import { CustomerPhoneRepository } from '@infrastructure/repositories/customer-phone-repository';
 import { HttpService } from '@nestjs/axios';
 import { InjectQueue } from '@nestjs/bull';
 import { Injectable } from '@nestjs/common';
 import { ConfigService } from '@nestjs/config';
 import { Cron, CronExpression } from '@nestjs/schedule';
-import { InjectRepository } from '@nestjs/typeorm';
 import { Queue } from 'bull';
 import { firstValueFrom } from 'rxjs';
-import { IsNull, Repository } from 'typeorm';
 import { KEY_HANDLE_QUEUE, KEY_QUEUE } from './sync-comment-usecase.i';
 
 const KEY_GET_COMMENT = 'share-link:execute-comment'
@@ -31,10 +28,7 @@ export class SyncCommentUseCase {
     private redisService: RedisService,
     private getCommentPulic: GetCommentPublicUseCase,
     private getCommentPrivate: GetCommentPrivateUseCase,
-    private customerPhoneRepository: CustomerPhoneRepository,
     private httpService: HttpService,
-     @InjectRepository(CommentEntity)
-    private commentRepository: Repository<CommentEntity>,
     @InjectQueue(KEY_QUEUE.COMMENT) private queue: Queue
   ) {}
 
@@ -200,21 +194,21 @@ export class SyncCommentUseCase {
   }
 
   async processLinkPrivate(link: LinkEntity) {
-    while (true) {
-      const linkRuning = this.linksPrivate.find(item => item.id === link.id)
-      if (!linkRuning) { break };
+    // while (true) {
+    //   const linkRuning = this.linksPrivate.find(item => item.id === link.id)
+    //   if (!linkRuning) { break };
 
-      try {
-        const dataComment = await this.getCommentPrivate.executeOne(link)
-        if (dataComment && !isEmptyObject(dataComment)) {
-          await this.processComment(link.id, dataComment, link.postId)
-        }
-      } catch (error) {
-        console.log(`Crawl comment with postId ${link.postId} Error.`, error)
-      } finally {
-        await delay((linkRuning.delayTime) * 1000)
-      }
-    }
+    //   try {
+    //     const dataComment = await this.getCommentPrivate.executeOne(link)
+    //     if (dataComment && !isEmptyObject(dataComment)) {
+    //       await this.processComment(link.id, dataComment, link.postId)
+    //     }
+    //   } catch (error) {
+    //     console.log(`Crawl comment with postId ${link.postId} Error.`, error)
+    //   } finally {
+    //     await delay((linkRuning.delayTime) * 1000)
+    //   }
+    // }
   }
 
   async getLinkSchedule() {
@@ -251,18 +245,5 @@ export class SyncCommentUseCase {
     }).catch((e) => {
       console.log(e.message)
     })
-  }
-
-  async processCommentAddZalo(dataComments: ICommentResponse[]) {
-    try {
-      const phones = dataComments.map((item) => {
-        const phoneNumber = extractPhoneNumber(item.commentMessage);
-        return phoneNumber
-      }).filter(Boolean).map(item => {
-        return { phoneNumber: item }
-      })
-
-      return await this.customerPhoneRepository.save(phones)      
-    } catch (_) {}
   }
 }

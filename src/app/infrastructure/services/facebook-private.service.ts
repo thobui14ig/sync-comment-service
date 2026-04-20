@@ -1,8 +1,6 @@
 import { changeCookiesFb, extractPhoneNumber, formatCookies, getHttpAgent, handleDataComment } from '@common/helper';
 import { TokenEntity, TokenStatus } from '@domain/entities/token.entity';
 import { RedisService } from '@infrastructure/common/redis/redis.service';
-import { ProxyRepository } from '@infrastructure/repositories/proxy-repository';
-import { TokenRepository } from '@infrastructure/repositories/token-repository';
 import { LoadResource } from '@infrastructure/service.i';
 import { HttpService } from '@nestjs/axios';
 import { Injectable } from '@nestjs/common';
@@ -17,8 +15,6 @@ dayjs.extend(utc);
 export class FacebookPrivateService {
   constructor(
     private readonly httpService: HttpService,
-    private readonly tokenRepository: TokenRepository,
-    private readonly proxyRepository: ProxyRepository,
     public redisService: RedisService
   ) {
   }
@@ -113,20 +109,20 @@ export class FacebookPrivateService {
 
   /** Xử lý lỗi token/proxy */
   private async handleError(error: any, token: any, proxy: any, postId: string) {
-    if ((error?.message as string)?.includes('Client network socket disconnected before secure TLS connection was established') ||
-        (error?.message as string)?.includes('connect ECONNREFUSED') ||
-        error?.status === 407 ||
-        (error?.message as string)?.includes('connect EHOSTUNREACH') ||
-        (error?.message as string)?.includes('Proxy connection ended before receiving CONNECT')) {
-      await this.proxyRepository.updateProxyDie(proxy);
-    }
+    // if ((error?.message as string)?.includes('Client network socket disconnected before secure TLS connection was established') ||
+    //     (error?.message as string)?.includes('connect ECONNREFUSED') ||
+    //     error?.status === 407 ||
+    //     (error?.message as string)?.includes('connect EHOSTUNREACH') ||
+    //     (error?.message as string)?.includes('Proxy connection ended before receiving CONNECT')) {
+    //   await this.proxyRepository.updateProxyDie(proxy);
+    // }
 
-    const code = error?.response?.data?.error?.code;
-    const msg = error?.response?.data?.error?.message as string;
+    // const code = error?.response?.data?.error?.code;
+    // const msg = error?.response?.data?.error?.message as string;
 
-    if (code === 100 && msg?.includes('Unsupported get request. Object with ID')) {
-        await this.proxyRepository.updateProxyDie(proxy);
-    }
+    // if (code === 100 && msg?.includes('Unsupported get request. Object with ID')) {
+    //     await this.proxyRepository.updateProxyDie(proxy);
+    // }
 
     // if (code === 190) {
     //   await this.tokenRepository.updateStatusToken(token, TokenStatus.DIE);
@@ -140,35 +136,35 @@ export class FacebookPrivateService {
 
   /** Lấy nhiều comment */
   async getManyComments(postId: string) {
-    const token = await this.tokenRepository.getTokenCrawCmtActiveFromDb();
-    if (!token) return null;
+    // const token = await this.tokenRepository.getTokenCrawCmtActiveFromDb();
+    // if (!token) return null;
 
-    const dataRedis = await this.redisService.get(LoadResource.PROXY_CMT)
-    let proxy = null
-    if (dataRedis) {
-      const proxies = JSON.parse(dataRedis)
-      const randomIndex = Math.floor(Math.random() * proxies?.length);
-      proxy = proxies[randomIndex];
-    } else {
-      proxy = await this.proxyRepository.getRandomProxy();
-    }
+    // const dataRedis = await this.redisService.get(LoadResource.PROXY_CMT)
+    // let proxy = null
+    // if (dataRedis) {
+    //   const proxies = JSON.parse(dataRedis)
+    //   const randomIndex = Math.floor(Math.random() * proxies?.length);
+    //   proxy = proxies[randomIndex];
+    // } else {
+    //   proxy = await this.proxyRepository.getRandomProxy();
+    // }
 
-    if (!proxy) return null;
+    // if (!proxy) return null;
 
-    try {
-      const edges = await this.fetchComments(postId, token, proxy);
-      if (!edges || edges.length === 0) return [];
-          return edges.map(e => handleDataComment(e)).filter(Boolean);
-    } catch (error) {
-      await this.handleError(error, token, proxy, postId);
-      return null;
-    }
+    // try {
+    //   const edges = await this.fetchComments(postId, token, proxy);
+    //   if (!edges || edges.length === 0) return [];
+    //       return edges.map(e => handleDataComment(e)).filter(Boolean);
+    // } catch (error) {
+    //   await this.handleError(error, token, proxy, postId);
+    //   return null;
+    // }
   }
 
   /** Lấy 1 comment */
   async getOneComment(postId: string) {
-    const all = await this.getManyComments(postId);
-    if (!all || all.length === 0) return null;
-    return all[0];
+    // const all = await this.getManyComments(postId);
+    // if (!all || all.length === 0) return null;
+    // return all[0];
   }
 }

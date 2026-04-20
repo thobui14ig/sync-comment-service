@@ -1,6 +1,5 @@
 import { HttpService } from '@nestjs/axios';
 import { firstValueFrom } from 'rxjs';
-import { ProxyRepository } from '@infrastructure/repositories/proxy-repository';
 import { getHttpAgent } from '@common/helper';
 import { RedisService } from '@infrastructure/common/redis/redis.service';
 import { LoadResource } from '@infrastructure/service.i';
@@ -8,7 +7,6 @@ import { LoadResource } from '@infrastructure/service.i';
 export abstract class FacebookBaseService {
   constructor(
     public httpService: HttpService,
-    public proxyRepository: ProxyRepository,
     public redisService: RedisService
   ) {}
 
@@ -21,7 +19,7 @@ export abstract class FacebookBaseService {
       const randomIndex = Math.floor(Math.random() * proxies?.length);
       proxy = proxies[randomIndex];
     } else {
-      proxy = await this.proxyRepository.getRandomProxy();
+      proxy = []
     }
 
     if (!proxy) return null;

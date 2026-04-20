@@ -1,17 +1,17 @@
-import { Injectable } from '@nestjs/common';
-import { IGetCmtPrivateResponse } from './get-comment-private.i';
-import { FacebookPrivateService } from '@infrastructure/services/facebook-private.service';
 import { LinkEntity } from '@domain/entities/links.entity';
+import { FacebookPrivateService } from '@infrastructure/services/facebook-private.service';
+import { Injectable } from '@nestjs/common';
 
 @Injectable()
 export class GetCommentPrivateUseCase {
   constructor(private readonly facebookService: FacebookPrivateService) {}
 
-  async executeOne(link: LinkEntity): Promise<IGetCmtPrivateResponse> {
-    const postId = link.postIdV1??link.postId
-    const data = await this.facebookService.getOneComment(postId);
-    if (!data) return null;
+  async executeOne(link: LinkEntity) {
+    // const postId = link.postIdV1??link.postId
+    // const data = await this.facebookService.getOneComment(postId);
+    // if (!data) return null;
 
-    return data
+    // return data
+    return []
   }
 }

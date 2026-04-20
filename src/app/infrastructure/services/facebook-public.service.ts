@@ -1,7 +1,6 @@
 import { Injectable } from '@nestjs/common';
 import { FacebookBaseService } from './facebook-base.service';
 import { HttpService } from '@nestjs/axios';
-import { ProxyRepository } from '@infrastructure/repositories/proxy-repository';
 import { getBodyComment, getHeaderComment, handleDataComment } from '@common/helper';
 import { RedisService } from '@infrastructure/common/redis/redis.service';
 
@@ -12,10 +11,9 @@ export class FacebookPublicService extends FacebookBaseService {
 
   constructor(
     httpService: HttpService,
-    proxyRepository: ProxyRepository,
     redisService: RedisService
   ) {
-    super(httpService, proxyRepository, redisService);
+    super(httpService, redisService);
   }
 
   /** Encode postId thành dạng GraphQL */
@@ -27,7 +25,7 @@ export class FacebookPublicService extends FacebookBaseService {
   private async handleFbBlock(response: any, proxy: any) {
     const code = response?.data?.errors?.[0]?.code;
     if (code === 1675004) {
-      await this.proxyRepository.updateProxyFbBlock(proxy);
+      // await this.proxyRepository.updateProxyFbBlock(proxy);
     }
   }
 
