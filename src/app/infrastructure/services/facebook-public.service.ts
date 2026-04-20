@@ -80,9 +80,9 @@ export class FacebookPublicService extends FacebookBaseService {
       const result = this.parseEdges(res.data);
       const end = Date.now();
       const duration = (end - start) / 1000;
-      if (duration >= 10) {
-        console.log(duration, proxy)
-      }
+      // if (duration >= 10) {
+      //   console.log(duration, proxy)
+      // }
       return result
     } catch (err) {
       console.error('[FacebookPublicService] fetch error:', err?.message);
