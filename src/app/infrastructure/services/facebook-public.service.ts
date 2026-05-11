@@ -60,20 +60,20 @@ export class FacebookPublicService extends FacebookBaseService {
   private async fetchRawEdges(postId: string) {
     const encodedPostId = this.encodePostId(postId);
 
-    // const proxyAgent = await this.getProxyAgent();
-    // if (!proxyAgent) return null;
+    const proxyAgent = await this.getProxyAgent();
+    if (!proxyAgent) return null;
 
-    // const { proxy, httpsAgent } = proxyAgent;
+    const { proxy, httpsAgent } = proxyAgent;
 
     const headers = getHeaderComment(this.fbUrl);
     const body = getBodyComment(encodedPostId);
 
     try {
       const start = Date.now();
-      const res = await this.postRequest(this.fbGraphql, body, headers);
+      const res = await this.postRequest(this.fbGraphql, body, headers, httpsAgent);
 
 
-      // await this.handleFbBlock(res, proxy);
+      await this.handleFbBlock(res, proxy);
 
       const result = this.parseEdges(res.data);
       const end = Date.now();
