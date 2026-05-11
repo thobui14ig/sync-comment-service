@@ -179,7 +179,7 @@ export class SyncCommentUseCase {
           //   .values(comments)
           //   .onConflict(`("link_id", "cmt_id") DO NOTHING`)
           //   .execute(); 
-
+          
       } catch (error) {
         console.log(`Crawl comment with postId ${link.postId} Error.`, error)
       } finally {
