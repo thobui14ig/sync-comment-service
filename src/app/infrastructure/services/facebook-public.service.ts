@@ -83,7 +83,7 @@ export class FacebookPublicService extends FacebookBaseService {
       // }
       return result
     } catch (err) {
-      console.error('[FacebookPublicService] fetch error:', err?.message);
+      // console.error('[FacebookPublicService] fetch error:', err?.message);
       return null;
     }
   }

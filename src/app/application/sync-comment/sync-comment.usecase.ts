@@ -1,10 +1,8 @@
-import { GetCommentPrivateUseCase } from '@application/get-comment-private/get-comment-private';
 import { GetCommentPublicUseCase } from '@application/get-comment-public/get-comment-public';
 import { delay, groupPostsByType } from '@common/helper';
 import { CommentEntity } from '@domain/entities/comment.entity';
 import { LinkEntity, LinkType } from '@domain/entities/links.entity';
 import { RedisService } from '@infrastructure/common/redis/redis.service';
-import { HttpService } from '@nestjs/axios';
 import { InjectQueue } from '@nestjs/bull';
 import { Injectable } from '@nestjs/common';
 import { ConfigService } from '@nestjs/config';
@@ -17,7 +15,6 @@ const KEY_GET_COMMENT = 'share-link:execute-comment'
 @Injectable()
 export class SyncCommentUseCase {
   linksPublic: LinkEntity[] = []
-  linksPrivate: LinkEntity[] = []
   isRunning = false
   speed = 0
 
@@ -25,8 +22,6 @@ export class SyncCommentUseCase {
     private configService: ConfigService,
     private redisService: RedisService,
     private getCommentPulic: GetCommentPublicUseCase,
-    private getCommentPrivate: GetCommentPrivateUseCase,
-    private httpService: HttpService,
     @InjectQueue(KEY_QUEUE.COMMENT) private queue: Queue
   ) {}
 
@@ -45,15 +40,9 @@ export class SyncCommentUseCase {
           itemPublic.delayTime = element.delayTime
           itemPublic.postIdV1 = element.postIdV1
         }
-
-        const itemPrivate = this.linksPrivate.find(item => item.id === element.id)
-        if (itemPrivate) {
-          itemPrivate.delayTime = element.delayTime
-          itemPrivate.postIdV1 = itemPrivate.postIdV1
-        }
       }
 
-      return Promise.all([this.handleStartMonitoring((groupPost.private || []), LinkType.PRIVATE), this.handleStartMonitoring((groupPost.public || []), LinkType.PUBLIC)])      
+      return Promise.all([this.handleStartMonitoring((groupPost.public || []), LinkType.PUBLIC)])      
     } catch (error) {
       console.log(error)
     } finally {
@@ -65,8 +54,6 @@ export class SyncCommentUseCase {
     let oldLinksRunning = []
     if (type === LinkType.PUBLIC) {
       oldLinksRunning = this.linksPublic
-    } else {
-      oldLinksRunning = this.linksPrivate
     }
 
 
@@ -77,10 +64,6 @@ export class SyncCommentUseCase {
       this.linksPublic = links
       return this.handlePostsPublic(linksRunning)
     }
-    else {
-      this.linksPrivate = links
-      return this.handlePostsPrivate(linksRunning)
-    }
   }
 
   async handlePostsPublic(linksRunning: LinkEntity[]) {
@@ -89,14 +72,6 @@ export class SyncCommentUseCase {
     })
 
     return Promise.all([...postHandle])
-  }
-
-  async handlePostsPrivate(linksRunning: LinkEntity[]) {
-    const postHandle = linksRunning.map((link) => {
-      return this.processLinkPrivate(link)
-    })
-
-    return Promise.all(postHandle)
   }
 
   async processLinkPublic(link: LinkEntity) {
@@ -145,51 +120,10 @@ export class SyncCommentUseCase {
       } finally {
         const end = Date.now();
         const duration = (end - start) / 1000;
-        console.log(duration)
         this.speed = duration
         await delay((linkRuning.delayTime) * 1000)
       }
 
-    }
-  }
-
-  async processLinkPrivate(link: LinkEntity) {
-    while (true) {
-      const linkRuning = this.linksPrivate.find(item => item.id === link.id)
-      if (!linkRuning) { break };
-
-      try {
-        const dataComment = await this.getCommentPrivate.executeOne(link)
-        if (!dataComment) continue
-        const entity: Partial<CommentEntity> = {
-          message: dataComment.commentMessage,
-          userUid: dataComment.userIdComment,
-          linkId: link.id,
-          username: dataComment.userNameComment,
-          cmtId: dataComment.commentId,
-          createdAt: dataComment.commentCreatedAt as any,
-          postId: link.postId,
-          phoneNumber: dataComment.phoneNumber
-        }
-        await this.queue.addBulk(
-          [entity].map(c => ({
-            name: KEY_HANDLE_QUEUE.ADD_COMMENT,
-            data: c,
-            opts: {
-              removeOnComplete: true,
-              removeOnFail: true,
-              attempts: 3
-            }
-          }))
-        )
-      } catch (error) {
-        console.log(`Crawl comment with postId ${link.postId} Error.`, error)
-      } finally {
-        const randomDelay =
-          Math.floor(Math.random() * (7 - 3 + 1)) + 3;
-
-        await delay(randomDelay * 1000);
-      }
     }
   }
 
