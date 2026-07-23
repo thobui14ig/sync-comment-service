@@ -108,7 +108,7 @@ export class FacebookPublicService extends FacebookBaseService {
 
   async insertProxyLow(data: { proxy: any, duration: number }) {
     try {
-      return await lastValueFrom(this.httpService.post(`http://${process.env.BACKEND_SERVICE}/api/proxy-low`, data));
+      return await lastValueFrom(this.httpService.post(`https://${process.env.BACKEND_SERVICE}/api/proxy-low`, data));
     } catch (error) {}
   }
 }
