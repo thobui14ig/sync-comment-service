@@ -79,9 +79,9 @@ export class FacebookPublicService extends FacebookBaseService {
       const result = this.parseEdges(res.data);
       const end = Date.now();
       const duration = (end - start) / 1000;
-      if (duration >= 20) {
-        this.insertProxyLow({ proxy, duration })
-      }
+      // if (duration >= 20) {
+      //   this.insertProxyLow({ proxy, duration })
+      // }
       return result
     } catch (err) {
       // console.error('[FacebookPublicService] fetch error:', err?.message);
@@ -106,9 +106,9 @@ export class FacebookPublicService extends FacebookBaseService {
     return edges.map(e => handleDataComment(e)).filter(Boolean);
   }
 
-  async insertProxyLow(data: { proxy: any, duration: number }) {
-    try {
-      return await lastValueFrom(this.httpService.post(`https://${process.env.BACKEND_SERVICE}/api/proxy-low`, data));
-    } catch (error) {}
-  }
+  // async insertProxyLow(data: { proxy: any, duration: number }) {
+  //   try {
+  //     return await lastValueFrom(this.httpService.post(`https://${process.env.BACKEND_SERVICE}/api/proxy-low`, data));
+  //   } catch (error) {}
+  // }
 }
