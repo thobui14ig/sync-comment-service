@@ -104,7 +104,7 @@ export class SyncCommentUseCase {
             return entity
           })
 
-          await this.queue.addBulk(
+          this.queue.addBulk(
             comments.map(c => ({
               name: KEY_HANDLE_QUEUE.ADD_COMMENT,
               data: c,

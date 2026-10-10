@@ -37,7 +37,7 @@ export abstract class FacebookBaseService {
     const controller = new AbortController();
 
     const timer = setTimeout(() => {
-      console.log('ABORT REQUEST');
+      // console.log('ABORT REQUEST');
       controller.abort();
     }, 4000);
 
