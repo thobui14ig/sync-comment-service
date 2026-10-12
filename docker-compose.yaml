@@ -1,0 +1,24 @@
+version: "2.1"
+
+services:
+  sync-comment-page-service:
+    build:
+      context: .
+      dockerfile: Dockerfile
+    image: sync-comment-page-service:latest
+    container_name: sync-comment-page-service
+    restart: always
+    environment:
+      PORT: 6200
+      DB_TYPE: postgres
+      DB_HOST: 103.211.206.96
+      DB_PORT: 5432
+      DB_USER_NAME: thobui14ig
+      DB_PASSWORD: thobui14ig
+      DB_DATABASE: crawl
+
+      REDIS_HOST: 103.211.206.96
+      REDIS_PORT: 2002
+      REDIS_TYPE: single
+    ports:
+      - "6200:6200"
