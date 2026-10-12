@@ -33,11 +33,12 @@ export abstract class FacebookBaseService {
     body: any,
     headers: any,
     httpsAgent: any,
+    proxy
   ) {
     const controller = new AbortController();
 
     const timer = setTimeout(() => {
-      // console.log('ABORT REQUEST');
+      console.log('ABORT REQUEST', proxy);
       controller.abort();
     }, 4000);
 

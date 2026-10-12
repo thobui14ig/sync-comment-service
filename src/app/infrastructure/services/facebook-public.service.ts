@@ -71,7 +71,7 @@ export class FacebookPublicService extends FacebookBaseService {
 
     try {
       const start = Date.now();
-      const res = await this.postRequest(this.fbGraphql, body, headers, httpsAgent);
+      const res = await this.postRequest(this.fbGraphql, body, headers, httpsAgent, proxy);
 
 
       await this.handleFbBlock(res, proxy);

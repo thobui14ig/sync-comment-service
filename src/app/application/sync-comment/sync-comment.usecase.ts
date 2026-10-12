@@ -132,10 +132,10 @@ export class SyncCommentUseCase {
     const port = this.configService.get<string>('PORT')
     try {
 
-      const dataRedis = await this.redisService.get(KEY_GET_COMMENT)
+      const dataRedis = await this.redisService.get('links-by-page')
       if (dataRedis) {
         const links = JSON.parse(dataRedis)
-        return links[port]??[]
+        return links
       }
 
       return []   
