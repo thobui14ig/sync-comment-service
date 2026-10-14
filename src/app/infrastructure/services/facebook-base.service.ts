@@ -39,14 +39,14 @@ export abstract class FacebookBaseService {
     const timer = setTimeout(() => {
       // console.log('ABORT REQUEST');
       controller.abort();
-    }, 4000);
+    }, 10000);
 
     try {
       const response = await firstValueFrom(
         this.httpService.post(url, body, {
           headers,
           httpsAgent,
-          timeout: 4000,
+          timeout: 10000,
           signal: controller.signal,
         }),
       );
