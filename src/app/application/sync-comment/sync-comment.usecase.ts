@@ -118,10 +118,10 @@ export class SyncCommentUseCase {
       } catch (error) {
         console.log(`Crawl comment with postId ${link.postId} Error.`, error)
       } finally {
-        const end = Date.now();
-        const duration = (end - start) / 1000;
+        // const end = Date.now();
+        // const duration = (end - start) / 1000;
         // this.speed = duration
-        console.log(duration)
+        // console.log(duration)
         await delay((linkRuning.delayTime) * 1000)
       }
 
