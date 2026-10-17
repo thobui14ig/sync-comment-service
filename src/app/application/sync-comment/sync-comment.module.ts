@@ -1,11 +1,8 @@
-import { GetCommentPrivateUseCaseModule } from '@application/get-comment-private/get-comment-private.module';
 import { GetCommentPublicUseCaseModule } from '@application/get-comment-public/get-comment-public.module';
-import { CommentEntity } from '@domain/entities/comment.entity';
 import { RedisModule } from '@infrastructure/common/redis/redis.module';
 import { HttpModule } from '@nestjs/axios';
 import { BullModule } from '@nestjs/bull';
 import { Module } from '@nestjs/common';
-import { TypeOrmModule } from '@nestjs/typeorm';
 import { KEY_QUEUE } from './sync-comment-usecase.i';
 import { SyncCommentUseCase } from './sync-comment.usecase';
 
@@ -13,7 +10,6 @@ import { SyncCommentUseCase } from './sync-comment.usecase';
   imports: [
     RedisModule, 
     GetCommentPublicUseCaseModule, 
-    GetCommentPrivateUseCaseModule, 
     HttpModule, 
     BullModule.registerQueue({
       name: KEY_QUEUE.COMMENT,

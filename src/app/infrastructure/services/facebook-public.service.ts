@@ -70,15 +70,15 @@ export class FacebookPublicService extends FacebookBaseService {
     const body = getBodyComment(encodedPostId);
 
     try {
-      const start = Date.now();
+      // const start = Date.now();
       const res = await this.postRequest(this.fbGraphql, body, headers, httpsAgent);
 
 
       await this.handleFbBlock(res, proxy);
 
       const result = this.parseEdges(res.data);
-      const end = Date.now();
-      const duration = (end - start) / 1000;
+      // const end = Date.now();
+      // const duration = (end - start) / 1000;
       // if (duration >= 20) {
       //   this.insertProxyLow({ proxy, duration })
       // }

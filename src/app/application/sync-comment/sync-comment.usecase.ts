@@ -120,7 +120,7 @@ export class SyncCommentUseCase {
       } finally {
         const end = Date.now();
         const duration = (end - start) / 1000;
-        this.speed = duration
+        // this.speed = duration
         console.log(duration)
         await delay((linkRuning.delayTime) * 1000)
       }
