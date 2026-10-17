@@ -3,6 +3,7 @@ import { BullModule } from '@nestjs/bull';
 import { Module } from '@nestjs/common';
 import { ConfigModule, ConfigService } from '@nestjs/config';
 import { ScheduleModule } from '@nestjs/schedule';
+import { AppControllerModule } from './app/controllers/app.controller.module';
 
 @Module({
   imports: [
@@ -20,7 +21,7 @@ import { ScheduleModule } from '@nestjs/schedule';
     }),
     SyncCommentUseCaseModule,
     ScheduleModule.forRoot(),
-    
+    AppControllerModule
   ],
   controllers: [],
   providers: [],
