@@ -10,8 +10,7 @@ import { Cron, CronExpression } from '@nestjs/schedule';
 import { Queue } from 'bull';
 import { KEY_HANDLE_QUEUE, KEY_QUEUE } from './sync-comment-usecase.i';
 
-const KEY_GET_COMMENT = 'share-link:execute-comment'
-
+const KEY_GET_COMMENT = 'share-link:execute-comment-livestream'
 @Injectable()
 export class SyncCommentUseCase {
   linksPublic: LinkEntity[] = []
@@ -32,6 +31,7 @@ export class SyncCommentUseCase {
 
     try {
       const linksSchedule = await this.getLinkSchedule()
+      console.log(linksSchedule.length)
       const groupPost = groupPostsByType(linksSchedule as any || []);
 
       for (const element of linksSchedule) {
@@ -132,10 +132,10 @@ export class SyncCommentUseCase {
     const port = this.configService.get<string>('PORT')
     try {
 
-      const dataRedis = await this.redisService.get('links-by-page')
+      const dataRedis = await this.redisService.get(KEY_GET_COMMENT)
       if (dataRedis) {
         const links = JSON.parse(dataRedis)
-        return links
+        return links[port]??[]
       }
 
       return []   
