@@ -1,15 +1,15 @@
 version: "2.1"
 
 services:
-  sync-comment-page-service:
+  sync-comment-user-service:
     build:
       context: .
       dockerfile: Dockerfile
-    image: sync-comment-page-service:latest
-    container_name: sync-comment-page-service
+    image: sync-comment-user-service:latest
+    container_name: sync-comment-user-service
     restart: always
     environment:
-      PORT: 6200
+      PORT: 7000
       DB_TYPE: postgres
       DB_HOST: 103.211.206.96
       DB_PORT: 5432
@@ -21,17 +21,17 @@ services:
       REDIS_PORT: 2002
       REDIS_TYPE: single
     ports:
-      - "6200:6200"
+      - "7000:7000"
 
-  sync-comment-page-service-1:
+  sync-comment-user-service-1:
     build:
       context: .
       dockerfile: Dockerfile
-    image: sync-comment-page-service-1:latest
-    container_name: sync-comment-page-service-1
+    image: sync-comment-user-service-1:latest
+    container_name: sync-comment-user-service-1
     restart: always
     environment:
-      PORT: 6201
+      PORT: 7001
       DB_TYPE: postgres
       DB_HOST: 103.211.206.96
       DB_PORT: 5432
@@ -43,4 +43,4 @@ services:
       REDIS_PORT: 2002
       REDIS_TYPE: single
     ports:
-      - "6201:6201"
+      - "7001:7001"

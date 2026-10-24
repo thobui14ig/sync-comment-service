@@ -10,7 +10,7 @@ import { Cron, CronExpression } from '@nestjs/schedule';
 import { Queue } from 'bull';
 import { KEY_HANDLE_QUEUE, KEY_QUEUE } from './sync-comment-usecase.i';
 
-const KEY_GET_COMMENT = 'share-link:execute-comment-livestream'
+const KEY_GET_COMMENT = 'share-link:execute-comment-user'
 
 @Injectable()
 export class SyncCommentUseCase {
@@ -34,6 +34,7 @@ export class SyncCommentUseCase {
 
     try {
       const linksSchedule = await this.getLinkSchedule()
+      console.log(linksSchedule.length)
       const groupPost = groupPostsByType(linksSchedule || [])
       this.handleStartMonitoring(groupPost.public || [], LinkType.PUBLIC)
     } catch (error) {
@@ -149,7 +150,7 @@ export class SyncCommentUseCase {
         const end = Date.now();
         const duration = (end - start) / 1000;
         this.speed = duration
-        console.log(duration)
+        // console.log(duration)
         await delay(Math.max(0, linkRuning.delayTime) * 1000)
       }
 
