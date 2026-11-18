@@ -20,5 +20,6 @@ services:
       REDIS_HOST: 103.211.206.96
       REDIS_PORT: 2002
       REDIS_TYPE: single
+      CRONJOB_SERVICE: 103.211.206.96:5000
     ports:
       - "7002:7002"
