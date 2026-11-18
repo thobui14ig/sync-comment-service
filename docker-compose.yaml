@@ -1,12 +1,12 @@
 version: "2.1"
 
 services:
-  sync-comment-user-service:
+  sync-comment-user-service-user-private:
     build:
       context: .
       dockerfile: Dockerfile
-    image: sync-comment-user-service:latest
-    container_name: sync-comment-user-service
+    image: ssync-comment-user-service-user-private:latest
+    container_name: sync-comment-user-service-user-private
     restart: always
     environment:
       PORT: 7002
