@@ -39,13 +39,7 @@ export abstract class FacebookBaseService {
     try {
       const variables = {
         "commentsIntentToken": "RECENT_ACTIVITY_INTENT_V1",
-        commentsAfterCount: -1,
-        commentsAfterCursor: null,
-        commentsBeforeCount: null,
-        commentsBeforeCursor: null,
-        feedLocation: "GROUP_PERMALINK",
-        focusCommentID: null,
-        scale: 2,
+        scale: 10,
         targetDialect: null,
         useDefaultActor: false,
         id: id,
@@ -96,6 +90,7 @@ export abstract class FacebookBaseService {
 
       const response = await fetch("https://www.facebook.com/api/graphql/", {
         agent: httpsAgent,
+        signal: controller.signal,
         headers: {
           accept: "*/*",
           "accept-language": "en-US,en;q=0.9",
