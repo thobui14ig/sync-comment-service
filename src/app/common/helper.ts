@@ -316,7 +316,8 @@ const handleDataComment = (comment: any) => {
     const phoneNumber = extractPhoneNumber(commentMessage);
     const userNameComment = comment?.author?.name;
     const commentCreatedAt = dayjs(comment?.created_time * 1000).utc().format('YYYY-MM-DD HH:mm:ss');
-    const serialized = comment?.discoverable_identity_badges_web?.[0]?.serialized;
+    const serialized = comment?.comet_comment_author_name_and_badges_renderer?.comment?.discoverable_identity_badges_web?.[0]?.serialized;
+
     let userIdComment = serialized ? JSON.parse(serialized).actor_id : comment?.author.id
     userIdComment = userIdComment
     return {
